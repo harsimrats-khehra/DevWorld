@@ -161,7 +161,7 @@ export default function World({ onSelect, mobileVector, started }) {
     <Landmark position={[8, .2, 2]} color="#dc7e75" title="TROPHIES" onSelect={onSelect}/>
     <Landmark position={[-5, .2, 8]} color="#d5b96c" title="BOOKS" onSelect={onSelect} shape="sphere"/>
     <Landmark position={[5, .2, 8]} color="#6db4c4" title="DEV LOG" onSelect={onSelect}/>
-    <Landmark position={[0, .2, -1]} color="#d98b70" title="CONTACT" onSelect={onSelect}/>
+    <Landmark position={[1, .2, 13]} color="#d98b70" title="CONTACT" onSelect={onSelect}/>
     <Player mobileVector={mobileVector} started={started}/>
     <Sparkles count={115} scale={[34, 10, 34]} size={2} speed={.25} opacity={.45} color="#ffffff"/>
   </>;
