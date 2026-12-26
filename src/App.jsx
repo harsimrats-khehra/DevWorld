@@ -137,7 +137,7 @@ export default function App() {
       {menuOpen && <div className="mobile-menu">{sections.map((name) => <button key={name} onClick={() => choose(name)}>{name}</button>)}</div>}
       <div className="world-title"><span className="live-label"><i/> WORLD 01 · THE BUILDER'S GROVE</span><h1>THE<br/><em>DEVVERSE</em></h1><p>{profile.role}. Explore the places that make up my journey.</p></div>
       <div className="quest-card"><div className="quest-icon"><Compass size={18}/></div><div><small>ACTIVE QUEST</small><b>Discover my world</b><span>Visit the glowing landmarks</span></div><span className="quest-count">{String(visited.length).padStart(2, '0')} / 08</span></div>
-      {showHelp && <div className="controls-hint"><button className="hint-close" onClick={() => setShowHelp(false)} aria-label="Dismiss controls"><X size={13}/></button><b><MousePointer2 size={14}/> HOW TO EXPLORE</b><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move around</span><span><kbd>SPACE</kbd> Jump</span><span>Tap a glowing landmark to explore</span></div>}
+      {showHelp && <div className="controls-hint"><button className="hint-close" onClick={() => setShowHelp(false)} aria-label="Dismiss controls"><X size={13}/></button><b><MousePointer2 size={14}/> HOW TO EXPLORE</b><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move around</span><span><kbd>SPACE</kbd> Jump</span><span><kbd>L</kbd> Lie down / stand up</span><span>Tap a glowing landmark to explore</span></div>}
       <MobilePad setVector={setMobileVector} jump={jump}/>
       <div className="bottom-status"><span><ShieldCheck size={14}/> PORTFOLIO BUILD 0.2</span><span>MOVE TO EXPLORE <i>·</i> CLICK TO INTERACT</span></div>
       <Overlay selected={selected} onClose={() => setSelected('')}/>
