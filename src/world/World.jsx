@@ -3,89 +3,166 @@ import { useFrame } from '@react-three/fiber';
 import { Float, Sparkles, Text } from '@react-three/drei';
 import * as THREE from 'three';
 
-function Tree({ position, scale = 1 }) {
+function Tree({ position, scale = 1, tint = 0 }) {
+  const greens = ['#287b65', '#347e68', '#3b8a70'];
   return <group position={position} scale={scale}>
-    <mesh position={[0, .65, 0]} castShadow><cylinderGeometry args={[.12,.18,1.3,6]} /><meshStandardMaterial color="#76513c" /></mesh>
-    <mesh position={[0,1.65,0]} castShadow><coneGeometry args={[.8,1.8,7]} /><meshStandardMaterial color="#287b65" flatShading /></mesh>
-    <mesh position={[0,2.25,0]} castShadow><coneGeometry args={[.55,1.35,7]} /><meshStandardMaterial color="#3b9b75" flatShading /></mesh>
+    <mesh position={[0, .58, 0]} castShadow><cylinderGeometry args={[.12, .19, 1.16, 6]}/><meshStandardMaterial color="#76513c"/></mesh>
+    <mesh position={[0, 1.42, 0]} castShadow><coneGeometry args={[.78, 1.55, 7]}/><meshStandardMaterial color={greens[tint % greens.length]} flatShading/></mesh>
+    <mesh position={[0, 2.03, 0]} castShadow><coneGeometry args={[.53, 1.22, 7]}/><meshStandardMaterial color="#4b9b78" flatShading/></mesh>
+    <mesh position={[.22, 1.3, .12]} castShadow><dodecahedronGeometry args={[.22, 0]}/><meshStandardMaterial color="#a7b879" flatShading/></mesh>
   </group>;
 }
 
 function Landmark({ position, color, title, onSelect, shape = 'box' }) {
   const [hover, setHover] = useState(false);
-  const mesh = useRef();
-  useFrame((state) => { if (mesh.current) mesh.current.rotation.y = Math.sin(state.clock.elapsedTime * .5 + position[0]) * .08; });
+  const crystal = useRef();
+  const halo = useRef();
+  useFrame((state) => {
+    if (crystal.current) {
+      crystal.current.rotation.y = state.clock.elapsedTime * .32 + position[0] * .1;
+      crystal.current.position.y = 1.28 + Math.sin(state.clock.elapsedTime * 1.4 + position[2]) * .09;
+    }
+    if (halo.current) halo.current.rotation.z = state.clock.elapsedTime * .28;
+  });
   return <group position={position}>
-    <Float speed={1.1} floatIntensity={.15} rotationIntensity={.08}>
-      <mesh ref={mesh} position={[0,1.25,0]} castShadow onPointerOver={(e)=>{e.stopPropagation();setHover(true)}} onPointerOut={()=>setHover(false)} onClick={(e)=>{e.stopPropagation();onSelect(title)}}>
-        {shape === 'sphere' ? <dodecahedronGeometry args={[.8,0]} /> : <boxGeometry args={[1.35,1.5,1.15]} />}
-        <meshStandardMaterial color={hover ? '#fff0b3' : color} emissive={color} emissiveIntensity={hover ? .5 : .12} flatShading />
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, .025, 0]}><ringGeometry args={[1.05, 1.42, 48]}/><meshBasicMaterial color={color} transparent opacity={hover ? .8 : .35}/></mesh>
+    <mesh position={[0, .55, 0]}><cylinderGeometry args={[.78, .96, .26, 8]}/><meshStandardMaterial color="#26364a" metalness={.35} roughness={.5}/></mesh>
+    <mesh position={[0, .71, 0]}><cylinderGeometry args={[.55, .72, .08, 8]}/><meshStandardMaterial color={color} emissive={color} emissiveIntensity={.4}/></mesh>
+    <Float speed={1.15} floatIntensity={.16} rotationIntensity={.08}>
+      <mesh ref={crystal} position={[0, 1.28, 0]} castShadow
+        onPointerOver={(event) => { event.stopPropagation(); setHover(true); document.body.style.cursor = 'pointer'; }}
+        onPointerOut={() => { setHover(false); document.body.style.cursor = 'auto'; }}
+        onClick={(event) => { event.stopPropagation(); onSelect(title); }}>
+        {shape === 'sphere' ? <dodecahedronGeometry args={[.72, 0]}/> : <octahedronGeometry args={[.82, 0]}/>}
+        <meshStandardMaterial color={hover ? '#fff0bd' : color} emissive={color} emissiveIntensity={hover ? .9 : .28} flatShading metalness={.12} roughness={.32}/>
       </mesh>
-      <mesh position={[0,.36,0]} receiveShadow><cylinderGeometry args={[1.05,.9,.18,6]} /><meshStandardMaterial color="#26334a" /></mesh>
+      <mesh ref={halo} position={[0, 1.28, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[1.05, .025, 6, 48]}/><meshBasicMaterial color={color} transparent opacity={hover ? .9 : .48}/>
+      </mesh>
     </Float>
-    <Text position={[0,2.45,0]} fontSize={.25} color="#f5f7ff" anchorX="center" outlineWidth={.025} outlineColor="#101827">{title}</Text>
-    <pointLight position={[0,1.3,0]} color={color} intensity={hover ? 2.1 : .7} distance={4} />
+    <mesh position={[0, 2.02, 0]}><cylinderGeometry args={[.035, .18, 1.1, 8, 1, true]}/><meshBasicMaterial color={color} transparent opacity={hover ? .16 : .075} side={THREE.DoubleSide}/></mesh>
+    <Text position={[0, 2.55, 0]} fontSize={.25} color="#f5f7ff" anchorX="center" outlineWidth={.03} outlineColor="#172334">{title}</Text>
+    <pointLight position={[0, 1.3, 0]} color={color} intensity={hover ? 2.4 : .8} distance={5}/>
+  </group>;
+}
+
+function Portal() {
+  const ring = useRef();
+  useFrame((state) => { if (ring.current) ring.current.rotation.z = Math.sin(state.clock.elapsedTime * .4) * .08; });
+  return <group position={[0, 0, -1.1]}>
+    <mesh position={[0, .16, 0]}><cylinderGeometry args={[1.75, 2.05, .32, 10]}/><meshStandardMaterial color="#32465a" metalness={.35} roughness={.6}/></mesh>
+    <mesh position={[0, .34, 0]}><cylinderGeometry args={[1.42, 1.62, .08, 10]}/><meshStandardMaterial color="#d6a35e" metalness={.55} roughness={.38}/></mesh>
+    <group ref={ring} position={[0, 2.1, 0]}>
+      <mesh rotation={[0, 0, Math.PI / 2]}><torusGeometry args={[1.12, .09, 10, 48]}/><meshStandardMaterial color="#e9b76f" emissive="#b77736" emissiveIntensity={.7} metalness={.45}/></mesh>
+      <mesh><circleGeometry args={[.92, 40]}/><meshBasicMaterial color="#5b93a5" transparent opacity={.18} side={THREE.DoubleSide}/></mesh>
+    </group>
+    <Text position={[0, 3.65, 0]} fontSize={.22} color="#f7e6c9" anchorX="center" outlineWidth={.025} outlineColor="#142335">THE BUILDER'S GROVE</Text>
+    <pointLight position={[0, 2.2, 0]} color="#e4a34c" intensity={1.6} distance={7}/>
   </group>;
 }
 
 function Player({ mobileVector, started }) {
   const group = useRef();
+  const body = useRef();
   const keys = useRef({});
   const direction = useMemo(() => new THREE.Vector3(), []);
   const cameraTarget = useMemo(() => new THREE.Vector3(), []);
   const [jumping, setJumping] = useState(false);
   const jumpVelocity = useRef(0);
+
   useFrame((state, delta) => {
     if (!group.current || !started) return;
-    const k = keys.current;
-    const forward = (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0) + (mobileVector?.y || 0);
-    const side = (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0) + (mobileVector?.x || 0);
-    direction.set(side,0,-forward);
+    const input = keys.current;
+    const forward = (input.KeyW || input.ArrowUp ? 1 : 0) - (input.KeyS || input.ArrowDown ? 1 : 0) + (mobileVector?.y || 0);
+    const side = (input.KeyD || input.ArrowRight ? 1 : 0) - (input.KeyA || input.ArrowLeft ? 1 : 0) + (mobileVector?.x || 0);
+    direction.set(side, 0, -forward);
     if (direction.lengthSq() > 1) direction.normalize();
-    const speed = 5.2;
-    group.current.position.x = THREE.MathUtils.clamp(group.current.position.x + direction.x * speed * delta, -12, 12);
-    group.current.position.z = THREE.MathUtils.clamp(group.current.position.z + direction.z * speed * delta, -12, 12);
-    if (direction.lengthSq() > .01) group.current.rotation.y = Math.atan2(direction.x, direction.z) + Math.PI;
+    const moving = direction.lengthSq() > .01;
+    const speed = 5.5;
+    group.current.position.x = THREE.MathUtils.clamp(group.current.position.x + direction.x * speed * delta, -13, 13);
+    group.current.position.z = THREE.MathUtils.clamp(group.current.position.z + direction.z * speed * delta, -13, 13);
+    if (moving) group.current.rotation.y = Math.atan2(direction.x, direction.z) + Math.PI;
+    if (body.current && moving && !jumpVelocity.current) body.current.position.y = .04 + Math.sin(state.clock.elapsedTime * 12) * .045;
     if (jumpVelocity.current) {
       group.current.position.y += jumpVelocity.current * delta;
-      jumpVelocity.current -= 17 * delta;
+      jumpVelocity.current -= 18 * delta;
       if (group.current.position.y <= 0) { group.current.position.y = 0; jumpVelocity.current = 0; setJumping(false); }
     }
-    cameraTarget.set(group.current.position.x, 3.4, group.current.position.z + 6.8);
+    cameraTarget.set(group.current.position.x, 4.1, group.current.position.z + 7.8);
     state.camera.position.lerp(cameraTarget, 1 - Math.pow(.001, delta));
-    state.camera.lookAt(group.current.position.x, 1.15, group.current.position.z - 1.2);
+    state.camera.lookAt(group.current.position.x, 1.1, group.current.position.z - 1.5);
   });
+
   useEffect(() => {
-    const down = e => { keys.current[e.code] = true; if (['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)) e.preventDefault(); if (e.code === 'Space' && !jumpVelocity.current) { jumpVelocity.current = 7; setJumping(true); } };
-    const up = e => { keys.current[e.code] = false; };
-    window.addEventListener('keydown',down); window.addEventListener('keyup',up);
-    return () => { window.removeEventListener('keydown',down); window.removeEventListener('keyup',up); };
+    const down = (event) => {
+      keys.current[event.code] = true;
+      if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.code)) event.preventDefault();
+      if (event.code === 'Space' && !jumpVelocity.current) { jumpVelocity.current = 7.4; setJumping(true); }
+    };
+    const up = (event) => { keys.current[event.code] = false; };
+    window.addEventListener('keydown', down);
+    window.addEventListener('keyup', up);
+    return () => { window.removeEventListener('keydown', down); window.removeEventListener('keyup', up); };
   }, []);
-  return <group ref={group} position={[0,0,0]}>
-    <mesh position={[0,.88,0]} castShadow><capsuleGeometry args={[.38,.85,5,8]} /><meshStandardMaterial color="#d8e4ff" flatShading /></mesh>
-    <mesh position={[0,1.65,0]} castShadow><sphereGeometry args={[.32,12,10]} /><meshStandardMaterial color="#f0c7a4" flatShading /></mesh>
-    <mesh position={[0,1.92,0]} castShadow><sphereGeometry args={[.33,10,6,0,Math.PI*2,0,Math.PI*.48]} /><meshStandardMaterial color="#243149" flatShading /></mesh>
-    <mesh position={[-.17,.15,.05]} castShadow><boxGeometry args={[.22,.3,.42]} /><meshStandardMaterial color="#e4a34c" /></mesh>
-    <mesh position={[.17,.15,.05]} castShadow><boxGeometry args={[.22,.3,.42]} /><meshStandardMaterial color="#e4a34c" /></mesh>
-    {jumping && <Sparkles count={12} scale={1.5} size={3} color="#ffce78" />}
+
+  return <group ref={group} position={[0, 0, 7]}>
+    <group ref={body}>
+      <mesh position={[0, .82, 0]} castShadow><capsuleGeometry args={[.34, .78, 5, 8]}/><meshStandardMaterial color="#d8e4ff" flatShading/></mesh>
+      <mesh position={[0, 1.55, 0]} castShadow><sphereGeometry args={[.3, 12, 10]}/><meshStandardMaterial color="#f0c7a4" flatShading/></mesh>
+      <mesh position={[0, 1.79, 0]} castShadow><sphereGeometry args={[.31, 10, 6, 0, Math.PI * 2, 0, Math.PI * .48]}/><meshStandardMaterial color="#243149" flatShading/></mesh>
+      <mesh position={[0, .88, .31]} castShadow><boxGeometry args={[.43, .55, .2]}/><meshStandardMaterial color="#e4a34c" flatShading/></mesh>
+      <mesh position={[-.15, .12, .04]} castShadow><boxGeometry args={[.2, .25, .36]}/><meshStandardMaterial color="#e4a34c"/></mesh>
+      <mesh position={[.15, .12, .04]} castShadow><boxGeometry args={[.2, .25, .36]}/><meshStandardMaterial color="#e4a34c"/></mesh>
+      {jumping && <Sparkles count={14} scale={1.5} size={3} color="#ffce78"/>}
+    </group>
   </group>;
+}
+
+function Island() {
+  const path = useMemo(() => new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0, .035, 7), new THREE.Vector3(0, .035, 4),
+    new THREE.Vector3(0, .035, 1.8), new THREE.Vector3(-1.2, .035, -1),
+    new THREE.Vector3(-2, .035, -4), new THREE.Vector3(0, .035, -7),
+  ]), []);
+  return <>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -.52, 0]} receiveShadow><circleGeometry args={[21, 64]}/><meshStandardMaterial color="#315b69" roughness={.8}/></mesh>
+    <mesh position={[0, -.28, 0]} receiveShadow castShadow><cylinderGeometry args={[17.5, 15.8, .9, 64, 1]}/><meshStandardMaterial color="#4c7069" flatShading/></mesh>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, .19, 0]} receiveShadow><circleGeometry args={[17.5, 64]}/><meshStandardMaterial color="#789d7b" flatShading roughness={1}/></mesh>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, .205, 0]}><ringGeometry args={[16.7, 17.5, 64]}/><meshStandardMaterial color="#b9a17a" roughness={1}/></mesh>
+    <mesh><tubeGeometry args={[path, 80, .24, 8, false]}/><meshStandardMaterial color="#c4b18a" roughness={1}/></mesh>
+    {Array.from({ length: 28 }, (_, index) => {
+      const angle = (index / 28) * Math.PI * 2;
+      const radius = 15.7 + (index % 3) * .35;
+      return <mesh key={index} position={[Math.cos(angle) * radius, .45, Math.sin(angle) * radius]} rotation={[0, angle, 0]} castShadow>
+        <dodecahedronGeometry args={[.42 + (index % 4) * .09, 0]}/><meshStandardMaterial color={index % 2 ? '#718078' : '#8b8b72'} flatShading/>
+      </mesh>;
+    })}
+  </>;
 }
 
 export default function World({ onSelect, mobileVector, started }) {
   return <>
-    <color attach="background" args={['#9dbbd0']} />
-    <fog attach="fog" args={['#9dbbd0', 18, 42]} />
-    <ambientLight intensity={1.15} />
-    <directionalLight position={[7,12,5]} intensity={2.2} castShadow shadow-mapSize={[2048,2048]} />
-    <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.12,0]} receiveShadow><circleGeometry args={[18,64]} /><meshStandardMaterial color="#759b78" flatShading /></mesh>
-    <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.16,0]}><ringGeometry args={[14,18,64]} /><meshStandardMaterial color="#496c67" /></mesh>
-    {Array.from({length:18},(_,i)=><Tree key={i} position={[Math.cos(i*2.4)*11,0,Math.sin(i*2.4)*11]} scale={.7+(i%3)*.18} />)}
-    <Landmark position={[-6,0,-5]} color="#e4a34c" title="ABOUT" onSelect={onSelect} />
-    <Landmark position={[0,0,-8]} color="#6c8fe8" title="PROJECTS" onSelect={onSelect} shape="sphere" />
-    <Landmark position={[6,0,-5]} color="#55b9a0" title="SKILLS" onSelect={onSelect} />
-    <Landmark position={[-7,0,3]} color="#ad82d9" title="JOURNEY" onSelect={onSelect} shape="sphere" />
-    <Landmark position={[7,0,3]} color="#dc7e75" title="CONTACT" onSelect={onSelect} />
-    <Player mobileVector={mobileVector} started={started} />
-    <Sparkles count={90} scale={[28,8,28]} size={2} speed={.25} opacity={.45} color="#ffffff" />
+    <color attach="background" args={['#9dbbd0']}/>
+    <fog attach="fog" args={['#9dbbd0', 20, 48]}/>
+    <ambientLight intensity={1.05}/>
+    <hemisphereLight args={['#e6f4ff', '#59745e', .8]}/>
+    <directionalLight position={[7, 14, 6]} intensity={2.1} castShadow shadow-mapSize={[2048, 2048]}/>
+    <Island/>
+    {Array.from({ length: 22 }, (_, index) => {
+      const angle = (index / 22) * Math.PI * 2 + .15;
+      const radius = 11 + (index % 3) * .8;
+      return <Tree key={index} position={[Math.cos(angle) * radius, .2, Math.sin(angle) * radius]} scale={.7 + (index % 4) * .13} tint={index}/>
+    })}
+    <Portal/>
+    <Landmark position={[-6, .2, -5]} color="#e4a34c" title="ABOUT" onSelect={onSelect}/>
+    <Landmark position={[0, .2, -9]} color="#6c8fe8" title="EXPERIENCE" onSelect={onSelect} shape="sphere"/>
+    <Landmark position={[6, .2, -5]} color="#55b9a0" title="SKILLS" onSelect={onSelect}/>
+    <Landmark position={[-8, .2, 2]} color="#ad82d9" title="PROJECTS" onSelect={onSelect} shape="sphere"/>
+    <Landmark position={[8, .2, 2]} color="#dc7e75" title="TROPHIES" onSelect={onSelect}/>
+    <Landmark position={[-5, .2, 8]} color="#d5b96c" title="BOOKS" onSelect={onSelect} shape="sphere"/>
+    <Landmark position={[5, .2, 8]} color="#6db4c4" title="DEV LOG" onSelect={onSelect}/>
+    <Landmark position={[0, .2, -1]} color="#d98b70" title="CONTACT" onSelect={onSelect}/>
+    <Player mobileVector={mobileVector} started={started}/>
+    <Sparkles count={115} scale={[34, 10, 34]} size={2} speed={.25} opacity={.45} color="#ffffff"/>
   </>;
 }
