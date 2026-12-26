@@ -61,9 +61,21 @@ function Portal() {
   </group>;
 }
 
+function WebLine({ points, color = '#7fd8f4', radius = .012 }) {
+  const curve = useMemo(() => new THREE.CatmullRomCurve3(points.map((point) => new THREE.Vector3(...point))), [points]);
+  return <mesh>
+    <tubeGeometry args={[curve, 18, radius, 5, false]}/>
+    <meshBasicMaterial color={color}/>
+  </mesh>;
+}
+
 function Player({ mobileVector, started, paused }) {
   const group = useRef();
   const body = useRef();
+  const leftArm = useRef();
+  const rightArm = useRef();
+  const leftLeg = useRef();
+  const rightLeg = useRef();
   const keys = useRef({});
   const direction = useMemo(() => new THREE.Vector3(), []);
   const cameraTarget = useMemo(() => new THREE.Vector3(), []);
@@ -83,11 +95,15 @@ function Player({ mobileVector, started, paused }) {
     group.current.position.x = THREE.MathUtils.clamp(group.current.position.x + direction.x * speed * delta, -13, 13);
     group.current.position.z = THREE.MathUtils.clamp(group.current.position.z + direction.z * speed * delta, -13, 13);
     if (moving) group.current.rotation.y = Math.atan2(direction.x, direction.z) + Math.PI;
+    const stride = moving && !jumpVelocity.current && !lying ? Math.sin(state.clock.elapsedTime * 10) * .48 : 0;
     if (body.current) {
       body.current.rotation.x = THREE.MathUtils.damp(body.current.rotation.x, lying ? Math.PI / 2 : 0, 8, delta);
-      if (moving && !jumpVelocity.current && !lying) body.current.position.y = .04 + Math.sin(state.clock.elapsedTime * 12) * .045;
-      else if (!lying) body.current.position.y = 0;
+      body.current.position.y = moving && !jumpVelocity.current && !lying ? .035 + Math.abs(Math.sin(state.clock.elapsedTime * 10)) * .055 : 0;
     }
+    if (leftArm.current) leftArm.current.rotation.x = THREE.MathUtils.damp(leftArm.current.rotation.x, lying ? -.7 : stride, 10, delta);
+    if (rightArm.current) rightArm.current.rotation.x = THREE.MathUtils.damp(rightArm.current.rotation.x, lying ? -.7 : -stride, 10, delta);
+    if (leftLeg.current) leftLeg.current.rotation.x = THREE.MathUtils.damp(leftLeg.current.rotation.x, lying ? 0 : -stride, 10, delta);
+    if (rightLeg.current) rightLeg.current.rotation.x = THREE.MathUtils.damp(rightLeg.current.rotation.x, lying ? 0 : stride, 10, delta);
     if (jumpVelocity.current) {
       group.current.position.y += jumpVelocity.current * delta;
       jumpVelocity.current -= 18 * delta;
@@ -111,15 +127,57 @@ function Player({ mobileVector, started, paused }) {
     return () => { window.removeEventListener('keydown', down); window.removeEventListener('keyup', up); };
   }, [paused]);
 
+  const red = '#d92736';
+  const deepRed = '#8f1729';
+  const blue = '#174c9b';
+  const dark = '#111b31';
+  const eye = '#f4fbff';
   return <group ref={group} position={[0, .19, 7]}>
     <group ref={body}>
-      <mesh position={[0, .82, 0]} castShadow><capsuleGeometry args={[.34, .78, 5, 8]}/><meshStandardMaterial color="#d8e4ff" flatShading/></mesh>
-      <mesh position={[0, 1.55, 0]} castShadow><sphereGeometry args={[.3, 12, 10]}/><meshStandardMaterial color="#f0c7a4" flatShading/></mesh>
-      <mesh position={[0, 1.79, 0]} castShadow><sphereGeometry args={[.31, 10, 6, 0, Math.PI * 2, 0, Math.PI * .48]}/><meshStandardMaterial color="#243149" flatShading/></mesh>
-      <mesh position={[0, .88, .31]} castShadow><boxGeometry args={[.43, .55, .2]}/><meshStandardMaterial color="#e4a34c" flatShading/></mesh>
-      <mesh position={[-.15, .12, .04]} castShadow><boxGeometry args={[.2, .25, .36]}/><meshStandardMaterial color="#e4a34c"/></mesh>
-      <mesh position={[.15, .12, .04]} castShadow><boxGeometry args={[.2, .25, .36]}/><meshStandardMaterial color="#e4a34c"/></mesh>
-      {jumping && <Sparkles count={14} scale={1.5} size={3} color="#ffce78"/>}
+      {/* Compact cel-shaded torso and spider insignia */}
+      <mesh position={[0, .91, 0]} castShadow>
+        <capsuleGeometry args={[.34, .55, 5, 10]}/>
+        <meshToonMaterial color={red}/>
+      </mesh>
+      <mesh position={[0, .93, .292]} scale={[.105, .19, .035]} castShadow>
+        <sphereGeometry args={[1, 10, 8]}/><meshToonMaterial color={dark}/>
+      </mesh>
+      <mesh position={[0, 1.09, .3]} scale={[.035, .22, .025]}><sphereGeometry args={[1, 8, 6]}/><meshToonMaterial color={dark}/></mesh>
+      {/* Mask */}
+      <group position={[0, 1.62, 0]}>
+        <mesh castShadow><sphereGeometry args={[.34, 16, 12]}/><meshToonMaterial color={red}/></mesh>
+        <mesh position={[-.145, .015, .276]} rotation={[0, -.22, -.16]} scale={[.105, .16, .045]}>
+          <sphereGeometry args={[1, 12, 8]}/><meshToonMaterial color={eye}/>
+        </mesh>
+        <mesh position={[.145, .015, .276]} rotation={[0, .22, .16]} scale={[.105, .16, .045]}>
+          <sphereGeometry args={[1, 12, 8]}/><meshToonMaterial color={eye}/>
+        </mesh>
+        <WebLine points={[[0, .32, .02], [0, .19, .12], [0, .04, .29], [0, -.12, .28], [0, -.29, .12]]} color={deepRed}/>
+        <WebLine points={[[-.3, .12, .04], [-.17, .08, .2], [0, .04, .29], [.17, .08, .2], [.3, .12, .04]]} color={deepRed}/>
+        <WebLine points={[[-.28, -.1, .05], [-.14, -.12, .22], [0, -.14, .29], [.14, -.12, .22], [.28, -.1, .05]]} color={deepRed}/>
+      </group>
+      {/* Blue waist and red/blue boots */}
+      <mesh position={[0, .56, 0]} scale={[.29, .19, .28]}><sphereGeometry args={[1, 10, 8]}/><meshToonMaterial color={blue}/></mesh>
+      <group ref={leftLeg} position={[-.17, .48, 0]}>
+        <mesh position={[0, -.19, 0]} castShadow><capsuleGeometry args={[.145, .34, 4, 8]}/><meshToonMaterial color={blue}/></mesh>
+        <mesh position={[0, -.43, .055]} castShadow><capsuleGeometry args={[.15, .18, 4, 8]}/><meshToonMaterial color={red}/></mesh>
+      </group>
+      <group ref={rightLeg} position={[.17, .48, 0]}>
+        <mesh position={[0, -.19, 0]} castShadow><capsuleGeometry args={[.145, .34, 4, 8]}/><meshToonMaterial color={blue}/></mesh>
+        <mesh position={[0, -.43, .055]} castShadow><capsuleGeometry args={[.15, .18, 4, 8]}/><meshToonMaterial color={red}/></mesh>
+      </group>
+      {/* Articulated arms */}
+      <group ref={leftArm} position={[-.37, 1.17, 0]}>
+        <mesh position={[0, -.19, 0]} rotation={[0, 0, -.16]} castShadow><capsuleGeometry args={[.13, .34, 4, 8]}/><meshToonMaterial color={red}/></mesh>
+        <mesh position={[-.035, -.44, .015]} castShadow><capsuleGeometry args={[.115, .22, 4, 8]}/><meshToonMaterial color={blue}/></mesh>
+        <mesh position={[-.035, -.59, .025]} castShadow><sphereGeometry args={[.12, 10, 8]}/><meshToonMaterial color={red}/></mesh>
+      </group>
+      <group ref={rightArm} position={[.37, 1.17, 0]}>
+        <mesh position={[0, -.19, 0]} rotation={[0, 0, .16]} castShadow><capsuleGeometry args={[.13, .34, 4, 8]}/><meshToonMaterial color={red}/></mesh>
+        <mesh position={[.035, -.44, .015]} castShadow><capsuleGeometry args={[.115, .22, 4, 8]}/><meshToonMaterial color={blue}/></mesh>
+        <mesh position={[.035, -.59, .025]}><sphereGeometry args={[.12, 10, 8]}/><meshToonMaterial color={red}/></mesh>
+      </group>
+      {jumping && <Sparkles count={14} scale={1.5} size={3} color="#8feaff"/>}
     </group>
   </group>;
 }
