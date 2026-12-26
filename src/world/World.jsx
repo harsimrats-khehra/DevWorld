@@ -107,7 +107,7 @@ function Player({ mobileVector, started, paused }) {
       group.current.position.x *= scale;
       group.current.position.z *= scale;
     }
-    if (moving) group.current.rotation.y = Math.atan2(direction.x, direction.z) + Math.PI;
+    if (moving) group.current.rotation.y = Math.atan2(direction.x, direction.z);
     const stride = moving && !jumpVelocity.current && !lying ? Math.sin(state.clock.elapsedTime * 10) * .48 : 0;
     if (body.current) {
       body.current.rotation.x = THREE.MathUtils.damp(body.current.rotation.x, lying ? Math.PI / 2 : 0, 8, delta);
@@ -215,8 +215,8 @@ function Player({ mobileVector, started, paused }) {
       </group>
       {/* Wrist web-shoot: a short, bright strand fired in the direction the hero faces */}
       {webShot && <>
-        <WebLine points={[[.39, .62, .02], [.48, .7, -.42], [.56, .82, -1.05], [.7, 1.02, -1.8], [.82, 1.2, -2.65]]} color="#e8fbff" radius={.026}/>
-        <WebLine points={[[.39, .62, .02], [.48, .7, -.42], [.56, .82, -1.05], [.7, 1.02, -1.8], [.82, 1.2, -2.65]]} color="#78dfff" radius={.009}/>
+        <WebLine points={[[.39, .62, .02], [.48, .7, .42], [.56, .82, 1.05], [.7, 1.02, 1.8], [.82, 1.2, 2.65]]} color="#e8fbff" radius={.026}/>
+        <WebLine points={[[.39, .62, .02], [.48, .7, .42], [.56, .82, 1.05], [.7, 1.02, 1.8], [.82, 1.2, 2.65]]} color="#78dfff" radius={.009}/>
         <Sparkles count={10} scale={[.8, .8, 1.2]} position={[.65, 1, -1.6]} size={2} color="#c9f5ff"/>
       </>}
       {jumping && <Sparkles count={14} scale={1.5} size={3} color="#8feaff"/>}
