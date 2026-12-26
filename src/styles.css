@@ -82,3 +82,33 @@
 .rest-button:active{background:#e4a34c44;border-color:#e4a34c}
 
 .web-button{position:absolute;right:62px;top:-34px;width:55px;height:25px;border:1px solid #8edcf4a0;border-radius:4px;background:#10283bcf;color:#a9eaff;font:8px 'DM Mono';letter-spacing:.1em;backdrop-filter:blur(5px)}.web-button:active{background:#3aa8d544;border-color:#a9eaff}
+
+
+/* Exploration HUD and interaction polish */
+.quest-card{gap:12px;min-width:272px;padding:14px 16px;border-radius:7px;box-shadow:0 16px 42px #06101d66}
+.quest-copy{min-width:0;flex:1;display:grid;gap:5px}
+.quest-copy>span{font-size:10px;color:#9aa9b8}
+.quest-progress{height:3px;width:100%;margin-top:4px;overflow:hidden;border-radius:9px;background:#dce6ed20}
+.quest-progress i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#d89a4e,#f4d092);box-shadow:0 0 12px #e4a34c99;transition:width .35s ease}
+.quest-card.quest-complete{border-color:#79d6ad99}
+.quest-complete .quest-icon{background:#79d6ad20;color:#79d6ad}
+.quest-complete .quest-copy>small,.quest-complete .quest-count{color:#8fe0bd}
+.info-panel{scrollbar-width:thin;scrollbar-color:#b88a52 #0b1523}
+.info-panel::-webkit-scrollbar{width:7px}
+.info-panel::-webkit-scrollbar-track{background:#0b1523}
+.info-panel::-webkit-scrollbar-thumb{background:#8f704d;border:2px solid #0b1523;border-radius:8px}
+.project-card:focus-within,.contact-links a:focus-visible,.game-header button:focus-visible,.mobile-pad button:focus-visible,.primary-button:focus-visible,.skip-intro:focus-visible{outline:2px solid #f0bd79;outline-offset:3px}
+.contact-links a{border-radius:4px;transition:background .2s,border-color .2s,transform .2s}
+.contact-links a:hover{background:#e4a34c12;border-color:#e4b16c88;transform:translateX(3px)}
+.dpad button,.jump-button,.rest-button,.web-button{box-shadow:0 5px 18px #050a1266;user-select:none;-webkit-user-select:none}
+@media(max-width:800px){
+ .quest-card{min-width:190px;max-width:210px;gap:9px}
+ .quest-copy>span{font-size:9px}
+ .quest-progress{margin-top:3px}
+ .quest-count{font-size:9px}
+}
+@media(max-width:420px){
+ .quest-card{min-width:0;width:calc(100vw - 155px);max-width:190px}
+ .quest-copy>span{font-size:8px}
+ .quest-icon{width:30px;height:30px}
+}
