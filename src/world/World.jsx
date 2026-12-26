@@ -86,7 +86,7 @@ function Player({ mobileVector, started }) {
     if (jumpVelocity.current) {
       group.current.position.y += jumpVelocity.current * delta;
       jumpVelocity.current -= 18 * delta;
-      if (group.current.position.y <= 0) { group.current.position.y = 0; jumpVelocity.current = 0; setJumping(false); }
+      if (group.current.position.y <= .19) { group.current.position.y = .19; jumpVelocity.current = 0; setJumping(false); }
     }
     cameraTarget.set(group.current.position.x, 4.1, group.current.position.z + 7.8);
     state.camera.position.lerp(cameraTarget, 1 - Math.pow(.001, delta));
@@ -105,7 +105,7 @@ function Player({ mobileVector, started }) {
     return () => { window.removeEventListener('keydown', down); window.removeEventListener('keyup', up); };
   }, []);
 
-  return <group ref={group} position={[0, 0, 7]}>
+  return <group ref={group} position={[0, .19, 7]}>
     <group ref={body}>
       <mesh position={[0, .82, 0]} castShadow><capsuleGeometry args={[.34, .78, 5, 8]}/><meshStandardMaterial color="#d8e4ff" flatShading/></mesh>
       <mesh position={[0, 1.55, 0]} castShadow><sphereGeometry args={[.3, 12, 10]}/><meshStandardMaterial color="#f0c7a4" flatShading/></mesh>
