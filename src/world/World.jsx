@@ -364,22 +364,42 @@ function Player({ mobileVector, started, paused }) {
         <capsuleGeometry args={[.34, .55, 5, 10]}/>
         <meshToonMaterial color={red}/>
       </mesh>
-      <mesh position={[0, .93, .292]} scale={[.105, .19, .035]} castShadow>
-        <sphereGeometry args={[1, 10, 8]}/><meshToonMaterial color={dark}/>
-      </mesh>
-      <mesh position={[0, 1.09, .3]} scale={[.035, .22, .025]}><sphereGeometry args={[1, 8, 6]}/><meshToonMaterial color={dark}/></mesh>
+      {/* Raised spider insignia with a readable silhouette */}
+      <group position={[0, .99, .326]}>
+        <mesh scale={[.075, .12, .035]}><sphereGeometry args={[1, 12, 8]}/><meshToonMaterial color={dark}/></mesh>
+        <mesh position={[0, -.105, 0]} scale={[.105, .07, .04]}><sphereGeometry args={[1, 12, 8]}/><meshToonMaterial color={dark}/></mesh>
+        <WebLine points={[[0, .035, .012], [-.14, .12, .015], [-.22, .18, 0]]} color={dark} radius={.025}/>
+        <WebLine points={[[0, .035, .012], [.14, .12, .015], [.22, .18, 0]]} color={dark} radius={.025}/>
+        <WebLine points={[[-.02, -.04, .012], [-.16, -.02, .015], [-.24, -.1, 0]]} color={dark} radius={.023}/>
+        <WebLine points={[[.02, -.04, .012], [.16, -.02, .015], [.24, -.1, 0]]} color={dark} radius={.023}/>
+        <WebLine points={[[-.02, -.13, .012], [-.13, -.19, .015], [-.18, -.25, 0]]} color={dark} radius={.02}/>
+        <WebLine points={[[.02, -.13, .012], [.13, -.19, .015], [.18, -.25, 0]]} color={dark} radius={.02}/>
+      </group>
+      {/* Fine suit seams catch the light without cluttering the silhouette */}
+      <WebLine points={[[-.22, 1.27, .18], [-.12, 1.19, .27], [0, 1.16, .31], [.12, 1.19, .27], [.22, 1.27, .18]]} color="#ff8790" radius={.009}/>
+      <WebLine points={[[-.25, .76, .2], [-.12, .7, .28], [0, .68, .3], [.12, .7, .28], [.25, .76, .2]]} color="#ff8790" radius={.008}/>
       {/* Mask */}
       <group position={[0, 1.62, 0]}>
-        <mesh castShadow><sphereGeometry args={[.34, 16, 12]}/><meshToonMaterial color={red}/></mesh>
-        <mesh position={[-.145, .015, .276]} rotation={[0, -.22, -.16]} scale={[.105, .16, .045]}>
-          <sphereGeometry args={[1, 12, 8]}/><meshToonMaterial color={eye}/>
+        <mesh castShadow><sphereGeometry args={[.34, 20, 16]}/><meshToonMaterial color={red}/></mesh>
+        {/* Dark eye surrounds give the lenses a sharper comic-book outline */}
+        <mesh position={[-.145, .015, .269]} rotation={[0, -.22, -.16]} scale={[.132, .19, .05]}>
+          <sphereGeometry args={[1, 14, 10]}/><meshToonMaterial color={dark}/>
         </mesh>
-        <mesh position={[.145, .015, .276]} rotation={[0, .22, .16]} scale={[.105, .16, .045]}>
-          <sphereGeometry args={[1, 12, 8]}/><meshToonMaterial color={eye}/>
+        <mesh position={[.145, .015, .269]} rotation={[0, .22, .16]} scale={[.132, .19, .05]}>
+          <sphereGeometry args={[1, 14, 10]}/><meshToonMaterial color={dark}/>
         </mesh>
-        <WebLine points={[[0, .32, .02], [0, .19, .12], [0, .04, .29], [0, -.12, .28], [0, -.29, .12]]} color={deepRed}/>
-        <WebLine points={[[-.3, .12, .04], [-.17, .08, .2], [0, .04, .29], [.17, .08, .2], [.3, .12, .04]]} color={deepRed}/>
-        <WebLine points={[[-.28, -.1, .05], [-.14, -.12, .22], [0, -.14, .29], [.14, -.12, .22], [.28, -.1, .05]]} color={deepRed}/>
+        <mesh position={[-.145, .015, .306]} rotation={[0, -.22, -.16]} scale={[.102, .155, .045]}>
+          <sphereGeometry args={[1, 14, 10]}/><meshToonMaterial color={eye}/>
+        </mesh>
+        <mesh position={[.145, .015, .306]} rotation={[0, .22, .16]} scale={[.102, .155, .045]}>
+          <sphereGeometry args={[1, 14, 10]}/><meshToonMaterial color={eye}/>
+        </mesh>
+        {/* Radial web pattern across the crown and cheeks */}
+        <WebLine points={[[0, .33, .02], [0, .2, .15], [0, .04, .31], [0, -.12, .29], [0, -.29, .13]]} color={deepRed} radius={.009}/>
+        <WebLine points={[[-.3, .12, .04], [-.17, .08, .21], [0, .04, .31], [.17, .08, .21], [.3, .12, .04]]} color={deepRed} radius={.009}/>
+        <WebLine points={[[-.29, -.1, .05], [-.14, -.12, .23], [0, -.14, .3], [.14, -.12, .23], [.29, -.1, .05]]} color={deepRed} radius={.009}/>
+        <WebLine points={[[-.24, .25, .09], [-.12, .18, .22], [0, .16, .31], [.12, .18, .22], [.24, .25, .09]]} color={deepRed} radius={.008}/>
+        <WebLine points={[[-.24, -.22, .1], [-.12, -.2, .23], [0, -.22, .3], [.12, -.2, .23], [.24, -.22, .1]]} color={deepRed} radius={.008}/>
       </group>
       {/* Blue waist and red/blue boots */}
       <mesh position={[0, .56, 0]} scale={[.29, .19, .28]}><sphereGeometry args={[1, 10, 8]}/><meshToonMaterial color={blue}/></mesh>
