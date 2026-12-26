@@ -102,7 +102,7 @@ function CliffBoulder({ position, scale = 1, tint = 0 }) {
   return <group position={position} scale={scale} rotation={[.18 * tint, tint * .7, .12]}>
     <mesh castShadow>
       <dodecahedronGeometry args={[.72, 0]}/>
-      <meshStandardMaterial color={rock} roughness={1} flatShading}/>
+      <meshStandardMaterial color={rock} roughness={1} flatShading/>
     </mesh>
     <mesh position={[.05, .35, .02]} scale={[.72, .18, .7]}>
       <dodecahedronGeometry args={[.55, 0]}/>
