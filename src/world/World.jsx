@@ -209,7 +209,12 @@ function Player({ mobileVector, started, paused }) {
   const leftLeg = useRef();
   const rightLeg = useRef();
   const keys = useRef({});
-  const direction = useMemo(() => new THREE.Vector3(), []);
+  const LANDMARK_COLLIDERS = [
+  [-6, -5, 1.12], [0, -9, 1.12], [6, -5, 1.12], [-8, 2, 1.12],
+  [8, 2, 1.12], [-5, 8, 1.12], [5, 8, 1.12], [1, 13, 1.12],
+];
+
+const direction = useMemo(() => new THREE.Vector3(), []);
   const cameraTarget = useMemo(() => new THREE.Vector3(), []);
   const [jumping, setJumping] = useState(false);
   const [lying, setLying] = useState(false);
@@ -230,8 +235,26 @@ function Player({ mobileVector, started, paused }) {
     const moving = direction.lengthSq() > .01;
     const speed = 5.5;
     if (lying) direction.set(0, 0, 0);
-    group.current.position.x += direction.x * speed * delta;
-    group.current.position.z += direction.z * speed * delta;
+    let nextX = group.current.position.x + direction.x * speed * delta;
+    let nextZ = group.current.position.z + direction.z * speed * delta;
+
+    // Keep the player outside landmark structures while allowing close interaction.
+    for (let pass = 0; pass < 2; pass += 1) {
+      for (const [landmarkX, landmarkZ, radius] of LANDMARK_COLLIDERS) {
+        const offsetX = nextX - landmarkX;
+        const offsetZ = nextZ - landmarkZ;
+        const distance = Math.hypot(offsetX, offsetZ);
+        if (distance < radius) {
+          const safeDistance = Math.max(distance, 0.001);
+          const pushX = distance > 0.001 ? offsetX / safeDistance : -direction.x;
+          const pushZ = distance > 0.001 ? offsetZ / safeDistance : -direction.z;
+          nextX = landmarkX + pushX * radius;
+          nextZ = landmarkZ + pushZ * radius;
+        }
+      }
+    }
+    group.current.position.x = nextX;
+    group.current.position.z = nextZ;
     const islandLimit = 14.2;
     const distanceFromCenter = Math.hypot(group.current.position.x, group.current.position.z);
     if (distanceFromCenter > islandLimit) {
