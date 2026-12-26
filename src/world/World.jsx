@@ -4,12 +4,22 @@ import { Float, Sparkles, Text } from '@react-three/drei';
 import * as THREE from 'three';
 
 function Tree({ position, scale = 1, tint = 0 }) {
-  const greens = ['#287b65', '#347e68', '#3b8a70'];
-  return <group position={position} scale={scale}>
-    <mesh position={[0, .58, 0]} castShadow><cylinderGeometry args={[.12, .19, 1.16, 6]}/><meshStandardMaterial color="#76513c"/></mesh>
-    <mesh position={[0, 1.42, 0]} castShadow><coneGeometry args={[.78, 1.55, 7]}/><meshStandardMaterial color={greens[tint % greens.length]} flatShading/></mesh>
-    <mesh position={[0, 2.03, 0]} castShadow><coneGeometry args={[.53, 1.22, 7]}/><meshStandardMaterial color="#4b9b78" flatShading/></mesh>
-    <mesh position={[.22, 1.3, .12]} castShadow><dodecahedronGeometry args={[.22, 0]}/><meshStandardMaterial color="#a7b879" flatShading/></mesh>
+  const greens = ['#287b65', '#347e68', '#3b8a70', '#4b8c68', '#246b61'];
+  const canopy = greens[tint % greens.length];
+  const broad = tint % 3 === 1;
+  return <group position={position} scale={scale} rotation={[0, tint * 1.83, 0]}>
+    <mesh position={[0, .58, 0]} castShadow><cylinderGeometry args={[.13, .2, 1.16, 7]}/><meshStandardMaterial color="#76513c" roughness={1}/></mesh>
+    {broad ? <>
+      <mesh position={[0, 1.42, 0]} castShadow><dodecahedronGeometry args={[.82, 1]}/><meshStandardMaterial color={canopy} flatShading roughness={1}/></mesh>
+      <mesh position={[-.38, 1.62, .08]} scale={[.68, .78, .7]} castShadow><dodecahedronGeometry args={[.58, 0]}/><meshStandardMaterial color="#4b9b78" flatShading/></mesh>
+      <mesh position={[.38, 1.48, -.08]} scale={[.62, .72, .64]} castShadow><dodecahedronGeometry args={[.58, 0]}/><meshStandardMaterial color="#78a96f" flatShading/></mesh>
+    </> : <>
+      <mesh position={[0, 1.38, 0]} castShadow><coneGeometry args={[.78, 1.5, 7]}/><meshStandardMaterial color={canopy} flatShading/></mesh>
+      <mesh position={[0, 2.02, 0]} castShadow><coneGeometry args={[.53, 1.18, 7]}/><meshStandardMaterial color="#4b9b78" flatShading/></mesh>
+      {tint % 2 === 0 && <mesh position={[0, 2.48, 0]} castShadow><coneGeometry args={[.3, .78, 7]}/><meshStandardMaterial color="#82b77b" flatShading/></mesh>}
+    </>}
+    <mesh position={[.22, 1.3, .12]} castShadow><dodecahedronGeometry args={[.18, 0]}/><meshStandardMaterial color="#a7b879" flatShading/></mesh>
+    <mesh position={[-.17, .12, .08]} scale={[.42, .12, .36]}><sphereGeometry args={[1, 7, 5]}/><meshStandardMaterial color="#8b9d68" roughness={1}/></mesh>
   </group>;
 }
 
@@ -360,9 +370,10 @@ function Player({ mobileVector, started, paused }) {
         }
       }
     }
-    cameraTarget.set(group.current.position.x, 4.1, group.current.position.z + 7.8);
+    // Keep the hero large enough on screen for the suit and mask details to read.
+    cameraTarget.set(group.current.position.x, 3.55, group.current.position.z + 6.35);
     state.camera.position.lerp(cameraTarget, 1 - Math.pow(.001, frameDelta));
-    state.camera.lookAt(group.current.position.x, 1.1, group.current.position.z - 1.5);
+    state.camera.lookAt(group.current.position.x, 1.12, group.current.position.z - .85);
   });
 
   useEffect(() => {
@@ -504,9 +515,9 @@ function Island() {
         <dodecahedronGeometry args={[.42 + (index % 4) * .09, 0]}/><meshStandardMaterial color={index % 2 ? '#718078' : '#8b8b72'} flatShading/>
       </mesh>;
     })}
-    {Array.from({ length: 30 }, (_, index) => {
+    {Array.from({ length: 58 }, (_, index) => {
       const angle = index * 2.39996 + .4;
-      const radius = 4.2 + (index % 6) * 1.12;
+      const radius = 3.8 + (index % 9) * 1.18;
       const x = Math.cos(angle) * radius;
       const z = Math.sin(angle) * radius;
       const landmarkZones = [[-6, -5], [0, -9], [6, -5], [-8, 2], [8, 2], [-5, 8], [5, 8], [1, 13]];
@@ -515,9 +526,9 @@ function Island() {
       if (nearLandmark || nearPath) return null;
       return <GrassTuft key={index} position={[x, .2, z]} scale={.65 + (index % 4) * .12} tint={index}/>;
     })}
-    {Array.from({ length: 7 }, (_, index) => {
+    {Array.from({ length: 15 }, (_, index) => {
       const angle = index * 2.4 + .8;
-      const radius = 7.5 + (index % 3) * 1.25;
+      const radius = 6.2 + (index % 5) * 1.55;
       const x = Math.cos(angle) * radius;
       const z = Math.sin(angle) * radius;
       const landmarkZones = [[-6, -5], [0, -9], [6, -5], [-8, 2], [8, 2], [-5, 8], [5, 8], [1, 13]];
