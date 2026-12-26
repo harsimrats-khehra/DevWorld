@@ -70,7 +70,7 @@ function StartScreen({ onStart, onSkip }) {
 }
 
 function MobilePad({ setVector, jump }) {
-  const press = (x, y) => (event) => { event.preventDefault(); setVector({ x, y }); };
+  const press = (x, y) => (event) => { event.preventDefault(); event.currentTarget.setPointerCapture(event.pointerId); setVector({ x, y }); };
   const release = () => setVector({ x: 0, y: 0 });
   return <div className="mobile-pad" onContextMenu={(event) => event.preventDefault()}>
     <div className="dpad">
