@@ -1,0 +1,38 @@
+import { test, expect } from '@playwright/test';
+
+test('intro can start the world and landmark panels can be dismissed', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: /Harsimrat's DevWorld/i })).toBeVisible();
+
+  await page.getByRole('button', { name: /START QUEST/i }).click();
+  await expect(page.getByRole('heading', { name: 'THE DEVVERSE' })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Portfolio sections' })).toBeVisible();
+
+  await page.getByRole('navigation').getByRole('button', { name: 'ABOUT' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'The person behind the keyboard' })).toBeVisible();
+
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+});
+
+test('skip intro opens About and mobile navigation opens a selected section', async ({ page, isMobile }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /SKIP INTRO/i }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+
+  if (isMobile) {
+    await expect(page.getByRole('button', { name: 'Jump' })).toBeVisible();
+    await page.getByRole('button', { name: 'Toggle menu' }).click();
+    await expect(page.getByRole('button', { name: 'PROJECTS' })).toBeVisible();
+    await page.getByRole('button', { name: 'PROJECTS' }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Things I am building' })).toBeVisible();
+  } else {
+    await page.getByRole('navigation').getByRole('button', { name: 'PROJECTS' }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+  }
+});
