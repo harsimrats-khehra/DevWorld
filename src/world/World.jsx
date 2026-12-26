@@ -81,7 +81,12 @@ function Player({ mobileVector, started, paused }) {
   const cameraTarget = useMemo(() => new THREE.Vector3(), []);
   const [jumping, setJumping] = useState(false);
   const [lying, setLying] = useState(false);
+  const [webShot, setWebShot] = useState(false);
+  const [landing, setLanding] = useState(false);
   const jumpVelocity = useRef(0);
+  const webTimer = useRef(0);
+  const landingTimer = useRef(0);
+  const wasAirborne = useRef(false);
 
   useFrame((state, delta) => {
     if (!group.current || !started || paused) return;
@@ -104,10 +109,28 @@ function Player({ mobileVector, started, paused }) {
     if (rightArm.current) rightArm.current.rotation.x = THREE.MathUtils.damp(rightArm.current.rotation.x, lying ? -.7 : -stride, 10, delta);
     if (leftLeg.current) leftLeg.current.rotation.x = THREE.MathUtils.damp(leftLeg.current.rotation.x, lying ? 0 : -stride, 10, delta);
     if (rightLeg.current) rightLeg.current.rotation.x = THREE.MathUtils.damp(rightLeg.current.rotation.x, lying ? 0 : stride, 10, delta);
+    if (webTimer.current > 0) {
+      webTimer.current -= delta;
+      if (webTimer.current <= 0) setWebShot(false);
+    }
+    if (landingTimer.current > 0) {
+      landingTimer.current -= delta;
+      if (landingTimer.current <= 0) setLanding(false);
+    }
     if (jumpVelocity.current) {
+      wasAirborne.current = true;
       group.current.position.y += jumpVelocity.current * delta;
       jumpVelocity.current -= 18 * delta;
-      if (group.current.position.y <= .19) { group.current.position.y = .19; jumpVelocity.current = 0; setJumping(false); }
+      if (group.current.position.y <= .19) {
+        group.current.position.y = .19;
+        jumpVelocity.current = 0;
+        setJumping(false);
+        if (wasAirborne.current) {
+          setLanding(true);
+          landingTimer.current = .48;
+          wasAirborne.current = false;
+        }
+      }
     }
     cameraTarget.set(group.current.position.x, 4.1, group.current.position.z + 7.8);
     state.camera.position.lerp(cameraTarget, 1 - Math.pow(.001, delta));
@@ -118,7 +141,8 @@ function Player({ mobileVector, started, paused }) {
     const down = (event) => {
       keys.current[event.code] = true;
       if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.code)) event.preventDefault();
-      if (event.code === 'Space' && !paused && !jumpVelocity.current) { jumpVelocity.current = 7.4; setJumping(true); }
+      if (event.code === 'Space' && !paused && !jumpVelocity.current) { jumpVelocity.current = 7.4; setJumping(true); setLying(false); }
+      if (!paused && event.code === 'KeyE' && !event.repeat) { setWebShot(true); webTimer.current = .52; }
       if (!paused && event.code === 'KeyL' && !event.repeat) setLying((current) => !current);
     };
     const up = (event) => { keys.current[event.code] = false; };
@@ -177,7 +201,20 @@ function Player({ mobileVector, started, paused }) {
         <mesh position={[.035, -.44, .015]} castShadow><capsuleGeometry args={[.115, .22, 4, 8]}/><meshToonMaterial color={blue}/></mesh>
         <mesh position={[.035, -.59, .025]}><sphereGeometry args={[.12, 10, 8]}/><meshToonMaterial color={red}/></mesh>
       </group>
+      {/* Wrist web-shoot: a short, bright strand fired in the direction the hero faces */}
+      {webShot && <>
+        <WebLine points={[[.39, .62, .02], [.48, .7, -.42], [.56, .82, -1.05], [.7, 1.02, -1.8], [.82, 1.2, -2.65]]} color="#e8fbff" radius={.026}/>
+        <WebLine points={[[.39, .62, .02], [.48, .7, -.42], [.56, .82, -1.05], [.7, 1.02, -1.8], [.82, 1.2, -2.65]]} color="#78dfff" radius={.009}/>
+        <Sparkles count={10} scale={[.8, .8, 1.2]} position={[.65, 1, -1.6]} size={2} color="#c9f5ff"/>
+      </>}
       {jumping && <Sparkles count={14} scale={1.5} size={3} color="#8feaff"/>}
+      {landing && <group position={[0, -.36, 0]}>
+        <mesh rotation={[-Math.PI / 2, 0, 0]}>
+          <ringGeometry args={[.28, 1.05, 32]}/>
+          <meshBasicMaterial color="#a8eaff" transparent opacity={.68}/>
+        </mesh>
+        <Sparkles count={18} scale={[1.8, .25, 1.8]} size={2.5} color="#b9f1ff"/>
+      </group>}
     </group>
   </group>;
 }
