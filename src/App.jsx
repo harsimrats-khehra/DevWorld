@@ -82,7 +82,7 @@ function MobilePad({ setVector, jump, rest, webShoot }) {
       </div>
       <button onPointerDown={press(0, -1)} onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release} aria-label="Move backward"><ArrowDown/></button>
     </div>
-    <button className="jump-button" onClick={jump}>JUMP</button><button className="rest-button" onClick={rest}>REST</button><button className="web-button" onClick={webShoot}>WEB</button>
+    <button className="jump-button" onClick={jump} aria-label="Jump">JUMP</button><button className="rest-button" onClick={rest} aria-label="Lie down or stand up">REST</button><button className="web-button" onClick={webShoot} aria-label="Shoot web">WEB</button>
   </div>;
 }
 
@@ -135,11 +135,11 @@ export default function App() {
 
   return <main className="app-shell">
     {!started ? <StartScreen onStart={start} onSkip={skipIntro}/> : <>
-      <div className="game-canvas"><Canvas shadows camera={{ position: [0, 5, 7], fov: 52 }} dpr={[1, 1.7]} gl={{ antialias: true, powerPreference: 'high-performance' }}><Suspense fallback={null}><World onSelect={choose} mobileVector={mobileVector} started={started} paused={!!selected || menuOpen}/></Suspense></Canvas><Loader containerStyles={{ background: 'transparent' }} innerStyles={{ background: '#e4a34c' }} barStyles={{ background: '#e4a34c' }} dataStyles={{ color: '#fff' }}/></div>
+      <div className="game-canvas"><Canvas shadows camera={{ position: [0, 5, 7], fov: 52 }} dpr={[1, 1.5]} gl={{ antialias: true, powerPreference: 'high-performance' }}><Suspense fallback={null}><World onSelect={choose} mobileVector={mobileVector} started={started} paused={!!selected || menuOpen}/></Suspense></Canvas><Loader containerStyles={{ background: 'transparent' }} innerStyles={{ background: '#e4a34c' }} barStyles={{ background: '#e4a34c' }} dataStyles={{ color: '#fff' }}/></div>
       <header className="game-header">
         <a className="brand" href="#top" onClick={(event) => { event.preventDefault(); setSelected(''); }}><span className="brand-icon">H</span><span>HARSIMRAT <small>DEVWORLD</small></span></a>
         <nav aria-label="Portfolio sections">{sections.map((name) => <button key={name} onClick={() => choose(name)} className={selected === name ? 'active' : ''}>{name}</button>)}</nav>
-        <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu"><Menu/></button>
+        <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu" aria-expanded={menuOpen}><Menu/></button>
         <a className="github-link" href={profile.github} target="_blank" rel="noreferrer"><Github size={16}/> GITHUB <ArrowUpRight size={14}/></a>
       </header>
       {menuOpen && <div className="mobile-menu">{sections.map((name) => <button key={name} onClick={() => choose(name)}>{name}</button>)}</div>}
