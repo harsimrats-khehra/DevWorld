@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test('intro can start the world and landmark panels can be dismissed', async ({ page }) => {
+test('intro can start the world and landmark panels can be dismissed', async ({ page, isMobile }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { name: /Harsimrat's DevWorld/i })).toBeVisible();
 
