@@ -26,8 +26,8 @@ function Landmark({ position, color, title, onSelect, shape = 'box' }) {
   });
   return <group position={position}>
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, .025, 0]}><ringGeometry args={[1.05, 1.42, 48]}/><meshBasicMaterial color={color} transparent opacity={hover ? .8 : .35}/></mesh>
-    <mesh position={[0, .55, 0]}><cylinderGeometry args={[.78, .96, .26, 8]}/><meshStandardMaterial color="#26364a" metalness={.35} roughness={.5}/></mesh>
-    <mesh position={[0, .71, 0]}><cylinderGeometry args={[.55, .72, .08, 8]}/><meshStandardMaterial color={color} emissive={color} emissiveIntensity={.4}/></mesh>
+    <mesh position={[0, .12, 0]}><cylinderGeometry args={[.78, .96, .26, 8]}/><meshStandardMaterial color="#26364a" metalness={.35} roughness={.5}/></mesh>
+    <mesh position={[0, .26, 0]}><cylinderGeometry args={[.55, .72, .08, 8]}/><meshStandardMaterial color={color} emissive={color} emissiveIntensity={.4}/></mesh>
     <Float speed={1.15} floatIntensity={.16} rotationIntensity={.08}>
       <mesh ref={crystal} position={[0, 1.28, 0]} castShadow
         onPointerOver={(event) => { event.stopPropagation(); setHover(true); document.body.style.cursor = 'pointer'; }}
