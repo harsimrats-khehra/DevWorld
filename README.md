@@ -6,8 +6,8 @@ An interactive developer portfolio built as a small explorable world. It combine
 
 - Quest-style intro with keyboard start and a skip-intro path.
 - Eight portfolio destinations: About, Experience, Skills, Projects, Trophies/Milestones, Books/Learning, Dev Log and Contact.
-- Desktop movement with **W A S D** or **arrow keys**; **Space** to jump.
-- Mobile movement with touch directional controls and a jump button.
+- Desktop movement with **W A S D** or **arrow keys**; **Space** to jump; **L** to lie down or stand up.
+- Mobile movement with touch directional controls, jump and rest buttons.
 - Responsive navigation and readable bottom-sheet panels on smaller screens.
 
 ## Run locally
