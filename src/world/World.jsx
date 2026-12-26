@@ -229,7 +229,7 @@ const direction = useMemo(() => new THREE.Vector3(), []);
   const landingTimer = useRef(0);
   const wasAirborne = useRef(false);
 
-  useFrame((state, frameDelta) => {
+  useFrame((state, delta) => {
     if (!group.current || !started || paused) return;
     // Avoid large movement and physics jumps after a background-tab pause.
     const frameDelta = Math.min(delta, 0.05);
