@@ -3,6 +3,14 @@ import { useFrame } from '@react-three/fiber';
 import { Float, Sparkles, Text } from '@react-three/drei';
 import * as THREE from 'three';
 
+function GroundPatch({ position, scale = 1, tint = 0 }) {
+  const colors = ['#91ad7c', '#a2b687', '#829f76', '#b0b98a'];
+  return <mesh position={position} rotation={[-Math.PI / 2, 0, tint * .73]} scale={[scale, scale * .72, 1]} receiveShadow>
+    <circleGeometry args={[1, 9]}/>
+    <meshStandardMaterial color={colors[tint % colors.length]} transparent opacity={.42} roughness={1} depthWrite={false}/>
+  </mesh>;
+}
+
 function Tree({ position, scale = 1, tint = 0 }) {
   const greens = ['#287b65', '#347e68', '#3b8a70', '#4b8c68', '#246b61'];
   const canopy = greens[tint % greens.length];
@@ -514,6 +522,17 @@ function Island() {
       return <mesh key={index} position={[Math.cos(angle) * radius, .45, Math.sin(angle) * radius]} rotation={[0, angle, 0]} castShadow>
         <dodecahedronGeometry args={[.42 + (index % 4) * .09, 0]}/><meshStandardMaterial color={index % 2 ? '#718078' : '#8b8b72'} flatShading/>
       </mesh>;
+    })}
+    {Array.from({ length: 24 }, (_, index) => {
+      const angle = index * 2.39996 + .17;
+      const radius = 4.8 + (index % 7) * 1.55;
+      const x = Math.cos(angle) * radius;
+      const z = Math.sin(angle) * radius;
+      const landmarkZones = [[-6, -5], [0, -9], [6, -5], [-8, 2], [8, 2], [-5, 8], [5, 8], [1, 13]];
+      const nearLandmark = landmarkZones.some(([lx, lz]) => Math.hypot(x - lx, z - lz) < 2.8);
+      const nearPath = Math.abs(x) < 1.7 && z > -7.5 && z < 7.5;
+      if (nearLandmark || nearPath) return null;
+      return <GroundPatch key={index} position={[x, .207, z]} scale={.75 + (index % 4) * .32} tint={index}/>;
     })}
     {Array.from({ length: 58 }, (_, index) => {
       const angle = index * 2.39996 + .4;
