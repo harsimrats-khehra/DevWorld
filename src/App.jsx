@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { Loader } from '@react-three/drei';
 import {
@@ -6,7 +6,7 @@ import {
   Info, Joystick, Linkedin, Mail, Map, Menu, MousePointer2, Rocket,
   ShieldCheck, Sparkles, Trophy, X, ScrollText, Compass,
 } from 'lucide-react';
-import World from './world/World.jsx';
+const World = lazy(() => import('./world/World.jsx'));
 import { profile, projects, skills, milestones, experience, devLog, learningTracks } from './data/portfolio.js';
 
 const sections = ['ABOUT', 'EXPERIENCE', 'SKILLS', 'PROJECTS', 'TROPHIES', 'BOOKS', 'DEV LOG', 'CONTACT'];
