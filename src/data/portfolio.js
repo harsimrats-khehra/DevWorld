@@ -4,6 +4,8 @@ export const profile = {
   location: 'India',
   intro: 'I am a computer science student who enjoys turning ideas into working software. I am building my foundations in Java and backend engineering while exploring Android development, web applications and open-source collaboration.',
   github: 'https://github.com/harsimrats-khehra',
+  email: 'khehraharsimrat@gmail.com',
+  linkedin: 'https://www.linkedin.com/in/harsimrat-singh-khehra-6313a1424/',
 };
 
 export const projects = [
