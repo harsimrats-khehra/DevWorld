@@ -148,6 +148,7 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [showHelp, setShowHelp] = useState(true);
   const [visited, setVisited] = useState([]);
+  const menuToggleRef = useRef(null);
 
   const choose = (name) => {
     setMobileVector({ x: 0, y: 0 });
@@ -168,7 +169,13 @@ export default function App() {
   useEffect(() => {
     const onKeyDown = (event) => {
       if (!started && event.code === 'Enter') start();
-      if (event.code === 'Escape') { setSelected(''); setMenuOpen(false); }
+      if (event.code === 'Escape') {
+        setSelected('');
+        setMenuOpen(false);
+        if (window.matchMedia('(max-width: 760px)').matches) {
+          window.requestAnimationFrame(() => menuToggleRef.current?.focus());
+        }
+      }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
@@ -180,7 +187,7 @@ export default function App() {
       <header className="game-header">
         <a className="brand" href="#top" onClick={(event) => { event.preventDefault(); setSelected(''); }}><span className="brand-icon">H</span><span>HARSIMRAT <small>DEVWORLD</small></span></a>
         <nav aria-label="Portfolio sections">{sections.map((name) => <button key={name} onClick={() => choose(name)} className={selected === name ? 'active' : ''}>{name}</button>)}</nav>
-        <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu" aria-expanded={menuOpen}><Menu/></button>
+        <button ref={menuToggleRef} className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu" aria-expanded={menuOpen}><Menu/></button>
         <a className="github-link" href={profile.github} target="_blank" rel="noreferrer"><Github size={16}/> GITHUB <ArrowUpRight size={14}/></a>
       </header>
       {menuOpen && <div className="mobile-menu">{sections.map((name) => <button key={name} onClick={() => choose(name)}>{name}</button>)}</div>}
