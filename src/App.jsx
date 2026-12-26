@@ -49,7 +49,7 @@ const contentMap = {
   CONTACT: {
     title: 'Find me around the web',
     icon: Mail,
-    body: <><p>For project updates, code and open-source work, GitHub is the best place to find me.</p><div className="contact-links"><a href={profile.github} target="_blank" rel="noreferrer"><Github/> GitHub <ArrowUpRight/></a></div><p className="contact-note">I have left out unverified email and social links rather than send you to the wrong place.</p></>,
+    body: <><p>For project updates, collaboration and conversations, you can reach me through any of these channels.</p><div className="contact-links"><a href={`mailto:${profile.email}`}><Mail/> Email <span>{profile.email}</span><ArrowUpRight/></a><a href={profile.linkedin} target="_blank" rel="noreferrer"><Linkedin/> LinkedIn <ArrowUpRight/></a><a href={profile.github} target="_blank" rel="noreferrer"><Github/> GitHub <ArrowUpRight/></a></div><p className="contact-note">Open to learning, building and connecting with fellow developers.</p></>,
   },
 };
 
