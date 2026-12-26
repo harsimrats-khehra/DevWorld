@@ -31,6 +31,7 @@ const contentMap = {
     title: 'Things I am building',
     icon: Rocket,
     body: <div className="project-list">{projects.map((project) => <article className="project-card" key={project.name}><div className="project-card-top"><span>{project.type}</span><small>{project.status}</small></div><h3>{project.name}</h3><p>{project.description}</p>{project.url ? <a href={project.url} target="_blank" rel="noreferrer">Explore project <ArrowUpRight size={15}/></a> : <span className="project-link-pending">Repository link will be added when verified</span>}</article>)}</div>,
+  },
   TROPHIES: {
     title: 'Progress, not pretend trophies',
     icon: Trophy,
