@@ -1,44 +1,45 @@
-# DevWorld — Harsimrat's interactive portfolio
+# DevWorld — Harsimrat Singh Khehra
 
-A React + Three.js / React Three Fiber portfolio prototype featuring a low-poly explorable world, keyboard movement, mobile touch controls, interactive landmarks, and portfolio panels.
+An interactive developer portfolio built as a small explorable world. It combines a low-poly island, a third-person character, glowing portfolio landmarks and responsive information panels.
+
+## Experience
+
+- Quest-style intro with keyboard start and a skip-intro path.
+- Eight portfolio destinations: About, Experience, Skills, Projects, Trophies/Milestones, Books/Learning, Dev Log and Contact.
+- Desktop movement with **W A S D** or **arrow keys**; **Space** to jump.
+- Mobile movement with touch directional controls and a jump button.
+- Responsive navigation and readable bottom-sheet panels on smaller screens.
 
 ## Run locally
+
+Requires Node.js 20 or newer.
 
 ```bash
 npm install
 npm run dev
 ```
 
-## Build
+## Production build
 
 ```bash
 npm run build
 npm run preview
 ```
 
-## Controls
+## Customize the portfolio
 
-- Desktop: `W A S D` or arrow keys to move; `SPACE` to jump.
-- Mobile: use the on-screen directional pad and jump button.
-- Select a glowing landmark or use the navigation to open a portfolio section.
+Edit `src/data/portfolio.js` to update the profile, projects, skills, education, milestones and dev log.
 
-## Project structure
+Only verified contact and project links should be published. The DivyaDrishti repository link and direct email/social contact details are intentionally omitted until confirmed.
 
-```text
-src/
-  App.jsx                 Application shell, start screen, HUD and panels
-  data/portfolio.js       Editable profile, projects, skills and milestones
-  world/World.jsx         Procedural 3D environment, landmarks and player
-  styles.css              Responsive interface and game HUD
-```
+## Tech stack
 
-## Personalization checklist
+- React + Vite
+- Three.js
+- React Three Fiber + Drei
+- Lucide icons
+- CSS with responsive layouts and reduced-motion support
 
-- Update contact email and LinkedIn URL in `src/data/portfolio.js`.
-- Verify project descriptions and repository links before publishing.
-- Replace the procedural player with an original licensed GLB character model.
-- Replace the prototype terrain and landmarks with custom Blender environment assets for a closer visual match to the reference.
+## Design note
 
-## Design and asset note
-
-This is an original implementation inspired by the reference's interactive RPG-portfolio concept. It does not reuse the reference site's source code, proprietary models, textures, audio, or branding.
+The project is an original implementation inspired by the reference site's interactive quest/portfolio concept. It does not reuse the reference site's source code, proprietary models, textures, audio or branding. The 3D environment is procedural and can be extended with original custom assets.
