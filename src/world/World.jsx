@@ -229,8 +229,10 @@ const direction = useMemo(() => new THREE.Vector3(), []);
   const landingTimer = useRef(0);
   const wasAirborne = useRef(false);
 
-  useFrame((state, delta) => {
+  useFrame((state, frameDelta) => {
     if (!group.current || !started || paused) return;
+    // Avoid large movement and physics jumps after a background-tab pause.
+    const frameDelta = Math.min(delta, 0.05);
     const input = keys.current;
     const forward = (input.KeyW || input.ArrowUp ? 1 : 0) - (input.KeyS || input.ArrowDown ? 1 : 0) + (mobileVector?.y || 0);
     const side = (input.KeyD || input.ArrowRight ? 1 : 0) - (input.KeyA || input.ArrowLeft ? 1 : 0) + (mobileVector?.x || 0);
@@ -239,8 +241,8 @@ const direction = useMemo(() => new THREE.Vector3(), []);
     const moving = direction.lengthSq() > .01;
     const speed = 5.5;
     if (lying) direction.set(0, 0, 0);
-    let nextX = group.current.position.x + direction.x * speed * delta;
-    let nextZ = group.current.position.z + direction.z * speed * delta;
+    let nextX = group.current.position.x + direction.x * speed * frameDelta;
+    let nextZ = group.current.position.z + direction.z * speed * frameDelta;
 
     // Keep the player outside landmark structures while allowing close interaction.
     for (let pass = 0; pass < 2; pass += 1) {
@@ -270,7 +272,7 @@ const direction = useMemo(() => new THREE.Vector3(), []);
     const stride = moving && !jumpVelocity.current && !lying ? Math.sin(state.clock.elapsedTime * 10) * .48 : 0;
     if (body.current) {
       const torsoTilt = lying ? Math.PI / 2 : jumping ? -.16 : landing ? .12 : 0;
-      body.current.rotation.x = THREE.MathUtils.damp(body.current.rotation.x, torsoTilt, 8, delta);
+      body.current.rotation.x = THREE.MathUtils.damp(body.current.rotation.x, torsoTilt, 8, frameDelta);
       const runBob = moving && !jumping && !lying ? .035 + Math.abs(Math.sin(state.clock.elapsedTime * 10)) * .055 : 0;
       const idleBreath = !moving && !jumping && !lying ? Math.sin(state.clock.elapsedTime * 2.1) * .018 : 0;
       body.current.position.y = runBob + idleBreath;
@@ -278,16 +280,16 @@ const direction = useMemo(() => new THREE.Vector3(), []);
     const armSwing = lying ? -.7 : jumping ? -1.18 : landing ? .58 : stride;
     const armSpread = jumping ? .34 : landing ? .18 : 0;
     if (leftArm.current) {
-      leftArm.current.rotation.x = THREE.MathUtils.damp(leftArm.current.rotation.x, armSwing, 10, delta);
-      leftArm.current.rotation.z = THREE.MathUtils.damp(leftArm.current.rotation.z, -armSpread, 10, delta);
+      leftArm.current.rotation.x = THREE.MathUtils.damp(leftArm.current.rotation.x, armSwing, 10, frameDelta);
+      leftArm.current.rotation.z = THREE.MathUtils.damp(leftArm.current.rotation.z, -armSpread, 10, frameDelta);
     }
     if (rightArm.current) {
-      rightArm.current.rotation.x = THREE.MathUtils.damp(rightArm.current.rotation.x, lying ? -.7 : jumping ? -1.18 : landing ? .58 : -stride, 10, delta);
-      rightArm.current.rotation.z = THREE.MathUtils.damp(rightArm.current.rotation.z, armSpread, 10, delta);
+      rightArm.current.rotation.x = THREE.MathUtils.damp(rightArm.current.rotation.x, lying ? -.7 : jumping ? -1.18 : landing ? .58 : -stride, 10, frameDelta);
+      rightArm.current.rotation.z = THREE.MathUtils.damp(rightArm.current.rotation.z, armSpread, 10, frameDelta);
     }
     const legPose = lying ? 0 : jumping ? -.34 : landing ? .42 : stride;
-    if (leftLeg.current) leftLeg.current.rotation.x = THREE.MathUtils.damp(leftLeg.current.rotation.x, -legPose, 10, delta);
-    if (rightLeg.current) rightLeg.current.rotation.x = THREE.MathUtils.damp(rightLeg.current.rotation.x, legPose, 10, delta);
+    if (leftLeg.current) leftLeg.current.rotation.x = THREE.MathUtils.damp(leftLeg.current.rotation.x, -legPose, 10, frameDelta);
+    if (rightLeg.current) rightLeg.current.rotation.x = THREE.MathUtils.damp(rightLeg.current.rotation.x, legPose, 10, frameDelta);
     if (webTimer.current > 0) {
       webTimer.current -= delta;
       if (webTimer.current <= 0) setWebShot(false);
@@ -298,8 +300,8 @@ const direction = useMemo(() => new THREE.Vector3(), []);
     }
     if (jumpVelocity.current) {
       wasAirborne.current = true;
-      group.current.position.y += jumpVelocity.current * delta;
-      jumpVelocity.current -= 18 * delta;
+      group.current.position.y += jumpVelocity.current * frameDelta;
+      jumpVelocity.current -= 18 * frameDelta;
       if (group.current.position.y <= .19) {
         group.current.position.y = .19;
         jumpVelocity.current = 0;
@@ -312,7 +314,7 @@ const direction = useMemo(() => new THREE.Vector3(), []);
       }
     }
     cameraTarget.set(group.current.position.x, 4.1, group.current.position.z + 7.8);
-    state.camera.position.lerp(cameraTarget, 1 - Math.pow(.001, delta));
+    state.camera.position.lerp(cameraTarget, 1 - Math.pow(.001, frameDelta));
     state.camera.lookAt(group.current.position.x, 1.1, group.current.position.z - 1.5);
   });
 
