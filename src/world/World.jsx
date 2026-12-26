@@ -136,13 +136,25 @@ function Player({ mobileVector, started, paused }) {
     if (moving) group.current.rotation.y = Math.atan2(direction.x, direction.z);
     const stride = moving && !jumpVelocity.current && !lying ? Math.sin(state.clock.elapsedTime * 10) * .48 : 0;
     if (body.current) {
-      body.current.rotation.x = THREE.MathUtils.damp(body.current.rotation.x, lying ? Math.PI / 2 : 0, 8, delta);
-      body.current.position.y = moving && !jumpVelocity.current && !lying ? .035 + Math.abs(Math.sin(state.clock.elapsedTime * 10)) * .055 : 0;
+      const torsoTilt = lying ? Math.PI / 2 : jumping ? -.16 : landing ? .12 : 0;
+      body.current.rotation.x = THREE.MathUtils.damp(body.current.rotation.x, torsoTilt, 8, delta);
+      const runBob = moving && !jumping && !lying ? .035 + Math.abs(Math.sin(state.clock.elapsedTime * 10)) * .055 : 0;
+      const idleBreath = !moving && !jumping && !lying ? Math.sin(state.clock.elapsedTime * 2.1) * .018 : 0;
+      body.current.position.y = runBob + idleBreath;
     }
-    if (leftArm.current) leftArm.current.rotation.x = THREE.MathUtils.damp(leftArm.current.rotation.x, lying ? -.7 : stride, 10, delta);
-    if (rightArm.current) rightArm.current.rotation.x = THREE.MathUtils.damp(rightArm.current.rotation.x, lying ? -.7 : -stride, 10, delta);
-    if (leftLeg.current) leftLeg.current.rotation.x = THREE.MathUtils.damp(leftLeg.current.rotation.x, lying ? 0 : -stride, 10, delta);
-    if (rightLeg.current) rightLeg.current.rotation.x = THREE.MathUtils.damp(rightLeg.current.rotation.x, lying ? 0 : stride, 10, delta);
+    const armSwing = lying ? -.7 : jumping ? -1.18 : landing ? .58 : stride;
+    const armSpread = jumping ? .34 : landing ? .18 : 0;
+    if (leftArm.current) {
+      leftArm.current.rotation.x = THREE.MathUtils.damp(leftArm.current.rotation.x, armSwing, 10, delta);
+      leftArm.current.rotation.z = THREE.MathUtils.damp(leftArm.current.rotation.z, -armSpread, 10, delta);
+    }
+    if (rightArm.current) {
+      rightArm.current.rotation.x = THREE.MathUtils.damp(rightArm.current.rotation.x, lying ? -.7 : jumping ? -1.18 : landing ? .58 : -stride, 10, delta);
+      rightArm.current.rotation.z = THREE.MathUtils.damp(rightArm.current.rotation.z, armSpread, 10, delta);
+    }
+    const legPose = lying ? 0 : jumping ? -.34 : landing ? .42 : stride;
+    if (leftLeg.current) leftLeg.current.rotation.x = THREE.MathUtils.damp(leftLeg.current.rotation.x, -legPose, 10, delta);
+    if (rightLeg.current) rightLeg.current.rotation.x = THREE.MathUtils.damp(rightLeg.current.rotation.x, legPose, 10, delta);
     if (webTimer.current > 0) {
       webTimer.current -= delta;
       if (webTimer.current <= 0) setWebShot(false);
