@@ -14,6 +14,27 @@ function Tree({ position, scale = 1, tint = 0 }) {
 }
 
 
+function GrassTuft({ position, scale = 1, tint = 0 }) {
+  const colors = ['#477b58', '#5b8b5c', '#78975f'];
+  const color = colors[tint % colors.length];
+  return <group position={position} scale={scale} rotation={[0, (tint * 1.7) % (Math.PI * 2), 0]}>
+    <mesh position={[-.11, .19, 0]} rotation={[0, 0, -.22]}><coneGeometry args={[.075, .42, 5]}/><meshStandardMaterial color={color} flatShading/></mesh>
+    <mesh position={[.08, .23, .035]} rotation={[0, 0, .18]}><coneGeometry args={[.085, .5, 5]}/><meshStandardMaterial color={color} flatShading/></mesh>
+    <mesh position={[.015, .16, -.1]} rotation={[.12, 0, .08]}><coneGeometry args={[.065, .34, 5]}/><meshStandardMaterial color="#91a96c" flatShading/></mesh>
+  </group>;
+}
+
+function FlowerPatch({ position, tint = 0 }) {
+  const colors = ['#f0c878', '#e9a5a0', '#c8b4e8', '#f1e6c2'];
+  const petal = colors[tint % colors.length];
+  return <group position={position}>
+    {[-.22, 0, .2].map((x, index) => <group key={index} position={[x, 0, index === 1 ? .12 : -.08]}>
+      <mesh position={[0, .19 + (index % 2) * .04, 0]}><cylinderGeometry args={[.012, .018, .38, 5]}/><meshStandardMaterial color="#64885b"/></mesh>
+      <mesh position={[0, .4 + (index % 2) * .04, 0]}><dodecahedronGeometry args={[.085, 0]}/><meshStandardMaterial color={petal} emissive={petal} emissiveIntensity={.12} flatShading/></mesh>
+    </group>)}
+  </group>;
+}
+
 function FloatingShard({ position, scale = 1, tint = 0 }) {
   const colors = ['#527b83', '#648b89', '#788d83'];
   return <Float speed={.35 + tint * .025} rotationIntensity={.12} floatIntensity={.1}>
@@ -363,6 +384,9 @@ function Island() {
   return <>
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -.52, 0]} receiveShadow><circleGeometry args={[21, 64]}/><meshStandardMaterial color="#315b69" roughness={.8}/></mesh>
     <mesh position={[0, -.28, 0]} receiveShadow castShadow><cylinderGeometry args={[17.5, 15.8, .9, 64, 1]}/><meshStandardMaterial color="#4c7069" flatShading/></mesh>
+    <mesh position={[0, -.72, 0]} castShadow><cylinderGeometry args={[15.8, 13.9, .48, 48, 1]}/><meshStandardMaterial color="#425d60" flatShading roughness={1}/></mesh>
+    <mesh position={[0, -.94, 0]} castShadow><cylinderGeometry args={[13.9, 11.8, .42, 40, 1]}/><meshStandardMaterial color="#344d58" flatShading roughness={1}/></mesh>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, .212, 0]}><ringGeometry args={[14.9, 15.25, 64]}/><meshBasicMaterial color="#a7bd83" transparent opacity={.45}/></mesh>
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, .19, 0]} receiveShadow><circleGeometry args={[17.5, 64]}/><meshStandardMaterial color="#789d7b" flatShading roughness={1}/></mesh>
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, .205, 0]}><ringGeometry args={[16.7, 17.5, 64]}/><meshStandardMaterial color="#b9a17a" roughness={1}/></mesh>
     <mesh><tubeGeometry args={[path, 80, .24, 8, false]}/><meshStandardMaterial color="#c4b18a" roughness={1}/></mesh>
@@ -372,6 +396,26 @@ function Island() {
       return <mesh key={index} position={[Math.cos(angle) * radius, .45, Math.sin(angle) * radius]} rotation={[0, angle, 0]} castShadow>
         <dodecahedronGeometry args={[.42 + (index % 4) * .09, 0]}/><meshStandardMaterial color={index % 2 ? '#718078' : '#8b8b72'} flatShading/>
       </mesh>;
+    })}
+    {Array.from({ length: 30 }, (_, index) => {
+      const angle = index * 2.39996 + .4;
+      const radius = 4.2 + (index % 6) * 1.12;
+      const x = Math.cos(angle) * radius;
+      const z = Math.sin(angle) * radius;
+      const landmarkZones = [[-6, -5], [0, -9], [6, -5], [-8, 2], [8, 2], [-5, 8], [5, 8], [1, 13]];
+      const nearLandmark = landmarkZones.some(([lx, lz]) => Math.hypot(x - lx, z - lz) < 2.5);
+      const nearPath = Math.abs(x) < 1.45 && z > -7.5 && z < 7.5;
+      if (nearLandmark || nearPath) return null;
+      return <GrassTuft key={index} position={[x, .2, z]} scale={.65 + (index % 4) * .12} tint={index}/>;
+    })}
+    {Array.from({ length: 7 }, (_, index) => {
+      const angle = index * 2.4 + .8;
+      const radius = 7.5 + (index % 3) * 1.25;
+      const x = Math.cos(angle) * radius;
+      const z = Math.sin(angle) * radius;
+      const landmarkZones = [[-6, -5], [0, -9], [6, -5], [-8, 2], [8, 2], [-5, 8], [5, 8], [1, 13]];
+      if (landmarkZones.some(([lx, lz]) => Math.hypot(x - lx, z - lz) < 3)) return null;
+      return <FlowerPatch key={index} position={[x, .2, z]} tint={index}/>;
     })}
   </>;
 }
