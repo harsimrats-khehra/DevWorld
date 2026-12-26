@@ -427,6 +427,7 @@ export default function World({ onSelect, mobileVector, started, paused }) {
     <ambientLight intensity={1.05}/>
     <hemisphereLight args={['#e6f4ff', '#59745e', .8]}/>
     <directionalLight position={[7, 14, 6]} intensity={2.1} castShadow shadow-mapSize={[2048, 2048]}/>
+    <directionalLight position={[-9, 7, -8]} intensity={.42} color="#d6e9ff"/>
     <Island/>
     {Array.from({ length: 18 }, (_, index) => {
       const angle = (index / 18) * Math.PI * 2 + .12;
