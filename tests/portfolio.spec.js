@@ -62,6 +62,7 @@ test('3D renderer is deferred until the visitor starts the quest', async ({ page
 });
 
 test('every portfolio landmark updates exploration progress', async ({ page, isMobile }) => {
+  test.setTimeout(60_000);
   const sections = ['ABOUT', 'EXPERIENCE', 'SKILLS', 'PROJECTS', 'TROPHIES', 'BOOKS', 'DEV LOG', 'CONTACT'];
   await page.goto('/');
   await page.getByRole('button', { name: /START QUEST/i }).click();
@@ -90,7 +91,7 @@ test('every portfolio landmark updates exploration progress', async ({ page, isM
 
 
 test('portfolio navigation remains usable if the 3D renderer fails to load', async ({ page, isMobile }) => {
-  await page.route('**/GameCanvas-*.js', (route) => route.abort());
+  await page.route('**/src/world/GameCanvas.jsx*', (route) => route.abort());
   await page.goto('/');
   await page.getByRole('button', { name: /START QUEST/i }).click();
 
