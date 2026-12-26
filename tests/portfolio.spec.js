@@ -119,13 +119,16 @@ test('movement keys stay browser-scroll-safe while a panel pauses the world', as
   }
   await expect(page.getByRole('dialog')).toBeVisible();
 
-  const prevented = await page.evaluate(() => {
-    const event = new KeyboardEvent('keydown', { code: 'Space', bubbles: true, cancelable: true });
-    window.dispatchEvent(event);
-    window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space', bubbles: true }));
-    return event.defaultPrevented;
+  await page.evaluate(() => {
+    window.__spaceDefaultPrevented = false;
+    window.addEventListener('keydown', (event) => {
+      if (event.code === 'Space') window.__spaceDefaultPrevented = event.defaultPrevented;
+    }, { once: true });
   });
+  await page.keyboard.press('Space');
+  const prevented = await page.evaluate(() => window.__spaceDefaultPrevented);
   expect(prevented).toBe(true);
+  await expect(page.getByRole('dialog')).toBeVisible();
 });
 
 test('mobile exploration controls expose accessible labels', async ({ page, isMobile }) => {
