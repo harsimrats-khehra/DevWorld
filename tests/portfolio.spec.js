@@ -6,9 +6,14 @@ test('intro can start the world and landmark panels can be dismissed', async ({ 
 
   await page.getByRole('button', { name: /START QUEST/i }).click();
   await expect(page.getByRole('heading', { name: 'THE DEVVERSE' })).toBeVisible();
-  await expect(page.getByRole('navigation', { name: 'Portfolio sections' })).toBeVisible();
-
-  await page.getByRole('navigation').getByRole('button', { name: 'ABOUT' }).click();
+  if (isMobile) {
+    await expect(page.getByRole('button', { name: 'Toggle menu' })).toBeVisible();
+    await page.getByRole('button', { name: 'Toggle menu' }).click();
+    await page.getByRole('button', { name: 'ABOUT' }).click();
+  } else {
+    await expect(page.getByRole('navigation', { name: 'Portfolio sections' })).toBeVisible();
+    await page.getByRole('navigation').getByRole('button', { name: 'ABOUT' }).click();
+  }
   await expect(page.getByRole('dialog')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'The person behind the keyboard' })).toBeVisible();
 
