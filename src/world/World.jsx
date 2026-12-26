@@ -102,14 +102,14 @@ function Player({ mobileVector, started, paused }) {
     const down = (event) => {
       keys.current[event.code] = true;
       if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.code)) event.preventDefault();
-      if (event.code === 'Space' && !jumpVelocity.current) { jumpVelocity.current = 7.4; setJumping(true); }
+      if (event.code === 'Space' && !paused && !jumpVelocity.current) { jumpVelocity.current = 7.4; setJumping(true); }
       if (!paused && event.code === 'KeyL' && !event.repeat) setLying((current) => !current);
     };
     const up = (event) => { keys.current[event.code] = false; };
     window.addEventListener('keydown', down);
     window.addEventListener('keyup', up);
     return () => { window.removeEventListener('keydown', down); window.removeEventListener('keyup', up); };
-  }, []);
+  }, [paused]);
 
   return <group ref={group} position={[0, .19, 7]}>
     <group ref={body}>
