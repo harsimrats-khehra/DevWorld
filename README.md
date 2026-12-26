@@ -30,7 +30,7 @@ npm run preview
 
 Edit `src/data/portfolio.js` to update the profile, projects, skills, education, milestones and dev log.
 
-Only verified contact and project links should be published. The DivyaDrishti repository link and direct email/social contact details are intentionally omitted until confirmed.
+The public contact details are maintained in `src/data/portfolio.js`; keep them current when updating the portfolio.
 
 ## Tech stack
 
