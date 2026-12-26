@@ -291,11 +291,11 @@ const direction = useMemo(() => new THREE.Vector3(), []);
     if (leftLeg.current) leftLeg.current.rotation.x = THREE.MathUtils.damp(leftLeg.current.rotation.x, -legPose, 10, frameDelta);
     if (rightLeg.current) rightLeg.current.rotation.x = THREE.MathUtils.damp(rightLeg.current.rotation.x, legPose, 10, frameDelta);
     if (webTimer.current > 0) {
-      webTimer.current -= delta;
+      webTimer.current -= frameDelta;
       if (webTimer.current <= 0) setWebShot(false);
     }
     if (landingTimer.current > 0) {
-      landingTimer.current -= delta;
+      landingTimer.current -= frameDelta;
       if (landingTimer.current <= 0) setLanding(false);
     }
     if (jumpVelocity.current) {
