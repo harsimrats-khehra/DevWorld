@@ -238,9 +238,9 @@ const direction = useMemo(() => new THREE.Vector3(), []);
     const side = (input.KeyD || input.ArrowRight ? 1 : 0) - (input.KeyA || input.ArrowLeft ? 1 : 0) + (mobileVector?.x || 0);
     direction.set(side, 0, -forward);
     if (direction.lengthSq() > 1) direction.normalize();
-    const moving = direction.lengthSq() > .01;
     const speed = 5.5;
     if (lying) direction.set(0, 0, 0);
+    const moving = direction.lengthSq() > .01;
     let nextX = group.current.position.x + direction.x * speed * frameDelta;
     let nextZ = group.current.position.z + direction.z * speed * frameDelta;
 
