@@ -209,10 +209,14 @@ function Player({ mobileVector, started, paused }) {
   const leftLeg = useRef();
   const rightLeg = useRef();
   const keys = useRef({});
-  const LANDMARK_COLLIDERS = [
-  [-6, -5, 1.12], [0, -9, 1.12], [6, -5, 1.12], [-8, 2, 1.12],
-  [8, 2, 1.12], [-5, 8, 1.12], [5, 8, 1.12], [1, 13, 1.12],
-];
+  const WORLD_COLLIDERS = [
+    // Landmark bases.
+    [-6, -5, 1.12], [0, -9, 1.12], [6, -5, 1.12], [-8, 2, 1.12],
+    [8, 2, 1.12], [-5, 8, 1.12], [5, 8, 1.12], [1, 13, 1.12],
+    // Portal platform and the slim path beacons.
+    [0, -1.1, 1.82], [-.95, 4.4, .4], [.85, 2.15, .4],
+    [-1.6, -.65, .4], [-2.15, -3.55, .4], [-1.15, -6.15, .4],
+  ];
 
 const direction = useMemo(() => new THREE.Vector3(), []);
   const cameraTarget = useMemo(() => new THREE.Vector3(), []);
@@ -240,7 +244,7 @@ const direction = useMemo(() => new THREE.Vector3(), []);
 
     // Keep the player outside landmark structures while allowing close interaction.
     for (let pass = 0; pass < 2; pass += 1) {
-      for (const [landmarkX, landmarkZ, radius] of LANDMARK_COLLIDERS) {
+      for (const [landmarkX, landmarkZ, radius] of WORLD_COLLIDERS) {
         const offsetX = nextX - landmarkX;
         const offsetZ = nextZ - landmarkZ;
         const distance = Math.hypot(offsetX, offsetZ);
