@@ -80,3 +80,5 @@
 
 .rest-button{position:absolute;right:0;top:-34px;width:55px;height:25px;border:1px solid #e3e9ed50;border-radius:4px;background:#101d2bc9;color:#c5d1db;font:8px 'DM Mono';letter-spacing:.1em;backdrop-filter:blur(5px)}
 .rest-button:active{background:#e4a34c44;border-color:#e4a34c}
+
+.web-button{position:absolute;right:62px;top:-34px;width:55px;height:25px;border:1px solid #8edcf4a0;border-radius:4px;background:#10283bcf;color:#a9eaff;font:8px 'DM Mono';letter-spacing:.1em;backdrop-filter:blur(5px)}.web-button:active{background:#3aa8d544;border-color:#a9eaff}
