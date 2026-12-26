@@ -112,3 +112,30 @@
  .quest-copy>span{font-size:8px}
  .quest-icon{width:30px;height:30px}
 }
+
+
+/* Keyboard navigation and small-screen touch polish */
+.game-header nav button:focus-visible,
+.menu-toggle:focus-visible,
+.mobile-menu button:focus-visible,
+.github-link:focus-visible,
+.panel-top button:focus-visible,
+.hint-close:focus-visible,
+.rest-button:focus-visible,
+.web-button:focus-visible {
+  outline: 2px solid #f0bd79;
+  outline-offset: 3px;
+}
+.mobile-pad button {
+  -webkit-tap-highlight-color: transparent;
+}
+@media (max-width: 800px) {
+  .mobile-pad {
+    padding: 8px;
+    right: max(10px, env(safe-area-inset-right));
+    bottom: max(76px, calc(env(safe-area-inset-bottom) + 66px));
+  }
+  .bottom-status {
+    padding-bottom: max(13px, env(safe-area-inset-bottom));
+  }
+}
