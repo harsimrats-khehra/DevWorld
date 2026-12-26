@@ -105,6 +105,8 @@ function Player({ mobileVector, started, paused }) {
   const keys = useRef({});
   const direction = useMemo(() => new THREE.Vector3(), []);
   const cameraTarget = useMemo(() => new THREE.Vector3(), []);
+  const cameraLookTarget = useMemo(() => new THREE.Vector3(), []);
+  const cameraLook = useRef(new THREE.Vector3(0, 1.1, 0));
   const [jumping, setJumping] = useState(false);
   const [lying, setLying] = useState(false);
   const [webShot, setWebShot] = useState(false);
@@ -133,7 +135,10 @@ function Player({ mobileVector, started, paused }) {
       group.current.position.x *= scale;
       group.current.position.z *= scale;
     }
-    if (moving) group.current.rotation.y = Math.atan2(direction.x, direction.z);
+    if (moving) {
+      const desiredYaw = Math.atan2(direction.x, direction.z);
+      group.current.rotation.y = THREE.MathUtils.damp(group.current.rotation.y, desiredYaw, 12, delta);
+    }
     const stride = moving && !jumpVelocity.current && !lying ? Math.sin(state.clock.elapsedTime * 10) * .48 : 0;
     if (body.current) {
       body.current.rotation.x = THREE.MathUtils.damp(body.current.rotation.x, lying ? Math.PI / 2 : 0, 8, delta);
@@ -166,9 +171,23 @@ function Player({ mobileVector, started, paused }) {
         }
       }
     }
-    cameraTarget.set(group.current.position.x, 4.1, group.current.position.z + 7.8);
-    state.camera.position.lerp(cameraTarget, 1 - Math.pow(.001, delta));
-    state.camera.lookAt(group.current.position.x, 1.1, group.current.position.z - 1.5);
+    // Keep the camera behind the hero's facing direction, with a softly damped look target.
+    const yaw = group.current.rotation.y;
+    const followDistance = moving ? 8.2 : 7.6;
+    cameraTarget.set(
+      group.current.position.x - Math.sin(yaw) * followDistance,
+      4.45 + Math.max(0, group.current.position.y - .19) * .16,
+      group.current.position.z - Math.cos(yaw) * followDistance
+    );
+    cameraLookTarget.set(
+      group.current.position.x + Math.sin(yaw) * 1.15,
+      1.2 + Math.max(0, group.current.position.y - .19) * .12,
+      group.current.position.z + Math.cos(yaw) * 1.15
+    );
+    const cameraEase = 1 - Math.pow(.001, delta);
+    state.camera.position.lerp(cameraTarget, cameraEase);
+    cameraLook.current.lerp(cameraLookTarget, cameraEase);
+    state.camera.lookAt(cameraLook.current);
   });
 
   useEffect(() => {
