@@ -39,6 +39,18 @@ npm run test:e2e
 
 GitHub Actions runs the production build and browser smoke tests on pushes to `main` and pull requests.
 
+## Deploy
+
+The production site is a static Vite build. No backend service is required for the current portfolio.
+
+- **Build command:** `npm run build`
+- **Publish directory:** `dist`
+- **Node.js:** 20 or newer
+
+For Vercel or Netlify, import this repository and use the build command and publish directory above. Keep the deployment target's default SPA fallback/rewrites enabled if you later add client-side routes. The 3D scene is loaded on demand, so the initial page can render before the world bundle is requested.
+
+Deployment has not been configured from this repository yet; choose a hosting provider and connect the repository to publish it.
+
 ## Customize the portfolio
 
 Edit `src/data/portfolio.js` to update the profile, projects, skills, education, milestones and dev log.
