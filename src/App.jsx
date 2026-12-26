@@ -1,12 +1,10 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
-import { Canvas } from '@react-three/fiber';
-import { Loader } from '@react-three/drei';
 import {
   ArrowDown, ArrowUp, ArrowUpRight, BookOpen, Github, GraduationCap,
   Info, Joystick, Linkedin, Mail, Map, Menu, MousePointer2, Rocket,
   ShieldCheck, Sparkles, Trophy, X, ScrollText, Compass,
 } from 'lucide-react';
-const World = lazy(() => import('./world/World.jsx'));
+const GameCanvas = lazy(() => import('./world/GameCanvas.jsx'));
 import { profile, projects, skills, milestones, experience, devLog, learningTracks } from './data/portfolio.js';
 
 const sections = ['ABOUT', 'EXPERIENCE', 'SKILLS', 'PROJECTS', 'TROPHIES', 'BOOKS', 'DEV LOG', 'CONTACT'];
@@ -183,7 +181,7 @@ export default function App() {
 
   return <main className="app-shell">
     {!started ? <StartScreen onStart={start} onSkip={skipIntro}/> : <>
-      <div className="game-canvas"><Canvas shadows camera={{ position: [0, 5, 7], fov: 52 }} dpr={[1, 1.5]} gl={{ antialias: true, powerPreference: 'high-performance' }}><Suspense fallback={null}><World onSelect={choose} mobileVector={mobileVector} started={started} paused={!!selected || menuOpen}/></Suspense></Canvas><Loader containerStyles={{ background: 'transparent' }} innerStyles={{ background: '#e4a34c' }} barStyles={{ background: '#e4a34c' }} dataStyles={{ color: '#fff' }}/></div>
+      <div className="game-canvas"><Suspense fallback={<div className="world-loading" role="status">Loading your world…</div>}><GameCanvas onSelect={choose} mobileVector={mobileVector} started={started} paused={!!selected || menuOpen}/></Suspense></div>
       <header className="game-header">
         <a className="brand" href="#top" onClick={(event) => { event.preventDefault(); setSelected(''); }}><span className="brand-icon">H</span><span>HARSIMRAT <small>DEVWORLD</small></span></a>
         <nav aria-label="Portfolio sections">{sections.map((name) => <button key={name} onClick={() => choose(name)} className={selected === name ? 'active' : ''}>{name}</button>)}</nav>
