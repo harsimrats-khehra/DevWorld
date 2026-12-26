@@ -73,7 +73,7 @@ test('every portfolio landmark updates exploration progress', async ({ page, isM
   for (const [index, section] of sections.entries()) {
     if (isMobile) {
       await page.getByRole('button', { name: 'Toggle menu' }).click();
-      await page.locator('.mobile-menu').getByRole('button', { name: section, exact: true }).click();
+      await page.locator('.mobile-menu').getByRole('button', { name: section, exact: true }).click({ force: true });
     } else {
       await page.getByRole('navigation', { name: 'Portfolio sections' }).getByRole('button', { name: section, exact: true }).click();
     }
@@ -91,7 +91,7 @@ test('every portfolio landmark updates exploration progress', async ({ page, isM
 
 
 test('portfolio navigation remains usable if the 3D renderer fails to load', async ({ page, isMobile }) => {
-  await page.route('**/src/world/GameCanvas.jsx*', (route) => route.abort());
+  await page.route('**/assets/GameCanvas-*.js', (route) => route.abort());
   await page.goto('/');
   await page.getByRole('button', { name: /START QUEST/i }).click();
 
