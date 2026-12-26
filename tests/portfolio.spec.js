@@ -60,3 +60,30 @@ test('3D renderer is deferred until the visitor starts the quest', async ({ page
   await expect(page.getByRole('heading', { name: 'THE DEVVERSE' })).toBeVisible();
   await expect(page.locator('canvas')).toBeVisible();
 });
+
+test('every portfolio landmark updates exploration progress', async ({ page, isMobile }) => {
+  const sections = ['ABOUT', 'EXPERIENCE', 'SKILLS', 'PROJECTS', 'TROPHIES', 'BOOKS', 'DEV LOG', 'CONTACT'];
+  await page.goto('/');
+  await page.getByRole('button', { name: /START QUEST/i }).click();
+
+  const progress = page.getByRole('progressbar', { name: 'Landmarks discovered' });
+  await expect(progress).toHaveAttribute('aria-valuenow', '0');
+
+  for (const [index, section] of sections.entries()) {
+    if (isMobile) {
+      await page.getByRole('button', { name: 'Toggle menu' }).click();
+      await page.locator('.mobile-menu').getByRole('button', { name: section, exact: true }).click();
+    } else {
+      await page.getByRole('navigation', { name: 'Portfolio sections' }).getByRole('button', { name: section, exact: true }).click();
+    }
+
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await expect(progress).toHaveAttribute('aria-valuenow', String(index + 1));
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  }
+
+  await expect(page.getByText('QUEST COMPLETE', { exact: true })).toBeVisible();
+  await expect(page.getByText('World discovered', { exact: true })).toBeVisible();
+});
+
