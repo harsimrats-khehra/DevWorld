@@ -105,3 +105,35 @@ test('portfolio navigation remains usable if the 3D renderer fails to load', asy
   await expect(page.getByRole('dialog')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'The person behind the keyboard' })).toBeVisible();
 });
+
+test('movement keys stay browser-scroll-safe while a panel pauses the world', async ({ page, isMobile }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /START QUEST/i }).click();
+  await expect(page.locator('canvas')).toBeVisible();
+
+  if (isMobile) {
+    await page.getByRole('button', { name: 'Toggle menu' }).click();
+    await page.locator('.mobile-menu').getByRole('button', { name: 'ABOUT', exact: true }).click();
+  } else {
+    await page.getByRole('navigation', { name: 'Portfolio sections' }).getByRole('button', { name: 'ABOUT', exact: true }).click();
+  }
+  await expect(page.getByRole('dialog')).toBeVisible();
+
+  const prevented = await page.evaluate(() => {
+    const event = new KeyboardEvent('keydown', { code: 'Space', bubbles: true, cancelable: true });
+    window.dispatchEvent(event);
+    window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space', bubbles: true }));
+    return event.defaultPrevented;
+  });
+  expect(prevented).toBe(true);
+});
+
+test('mobile exploration controls expose accessible labels', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Mobile controls are only rendered in the mobile layout.');
+  await page.goto('/');
+  await page.getByRole('button', { name: /START QUEST/i }).click();
+
+  for (const label of ['Move forward', 'Move left', 'Move right', 'Move backward', 'Jump', 'Lie down or stand up', 'Shoot web']) {
+    await expect(page.getByRole('button', { name: label })).toBeVisible();
+  }
+});
