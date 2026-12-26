@@ -51,6 +51,48 @@ function FloatingShard({ position, scale = 1, tint = 0 }) {
   </Float>;
 }
 
+function CliffCascade({ position, rotation = 0, tint = 0 }) {
+  const curve = useMemo(() => new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0, 1.45, 0),
+    new THREE.Vector3(.12, .82, .035),
+    new THREE.Vector3(-.08, .05, .02),
+    new THREE.Vector3(.08, -.72, -.025),
+    new THREE.Vector3(.02, -1.72, 0),
+  ]), []);
+  const color = tint % 2 ? '#9edce4' : '#b7e7e9';
+  return <group position={position} rotation={[0, rotation, 0]}>
+    <mesh>
+      <tubeGeometry args={[curve, 24, .105, 7, false]}/>
+      <meshBasicMaterial color={color} transparent opacity={.38} depthWrite={false}/>
+    </mesh>
+    <mesh position={[.025, -.12, .07]}>
+      <tubeGeometry args={[curve, 24, .027, 5, false]}/>
+      <meshBasicMaterial color="#e2ffff" transparent opacity={.48} depthWrite={false}/>
+    </mesh>
+    <group position={[0, -1.62, 0]}>
+      <mesh scale={[.48, .12, .32]}>
+        <sphereGeometry args={[1, 9, 6]}/>
+        <meshBasicMaterial color="#b8e9ed" transparent opacity={.24} depthWrite={false}/>
+      </mesh>
+      <Sparkles count={5} scale={[.8, .35, .8]} size={1.5} speed={.35} color="#c9f6ff"/>
+    </group>
+  </group>;
+}
+
+function CliffBoulder({ position, scale = 1, tint = 0 }) {
+  const rock = ['#526c68', '#64766b', '#536873'][tint % 3];
+  return <group position={position} scale={scale} rotation={[.18 * tint, tint * .7, .12]}>
+    <mesh castShadow>
+      <dodecahedronGeometry args={[.72, 0]}/>
+      <meshStandardMaterial color={rock} roughness={1} flatShading}/>
+    </mesh>
+    <mesh position={[.05, .35, .02]} scale={[.72, .18, .7]}>
+      <dodecahedronGeometry args={[.55, 0]}/>
+      <meshStandardMaterial color="#6e9270" roughness={1} flatShading/>
+    </mesh>
+  </group>;
+}
+
 function PathBeacon({ position, color = '#e4b875' }) {
   return <group position={position}>
     <mesh position={[0, .12, 0]}><cylinderGeometry args={[.22, .28, .24, 8]}/><meshStandardMaterial color="#34495a" metalness={.4} roughness={.55}/></mesh>
@@ -494,6 +536,19 @@ export default function World({ onSelect, mobileVector, started, paused }) {
     <directionalLight position={[7, 14, 6]} intensity={2.1} castShadow shadow-mapSize={[2048, 2048]}/>
     <directionalLight position={[-9, 7, -8]} intensity={.42} color="#d6e9ff"/>
     <Island/>
+    {/* Water spills over the floating island's rim, with mossy rock outcrops below */}
+    {Array.from({ length: 8 }, (_, index) => {
+      const angle = (index / 8) * Math.PI * 2 + .22;
+      const radius = 16.55 + (index % 2) * .35;
+      const position = [Math.sin(angle) * radius, -1.18, Math.cos(angle) * radius];
+      return <CliffCascade key={index} position={position} rotation={angle} tint={index}/>;
+    })}
+    {Array.from({ length: 14 }, (_, index) => {
+      const angle = (index / 14) * Math.PI * 2 + .1;
+      const radius = 15.8 + (index % 3) * .5;
+      const position = [Math.sin(angle) * radius, -1.12 - (index % 2) * .22, Math.cos(angle) * radius];
+      return <CliffBoulder key={index} position={position} scale={.48 + (index % 3) * .12} tint={index}/>;
+    })}
     {Array.from({ length: 18 }, (_, index) => {
       const angle = (index / 18) * Math.PI * 2 + .12;
       const radius = 15.1 + (index % 3) * .75;
