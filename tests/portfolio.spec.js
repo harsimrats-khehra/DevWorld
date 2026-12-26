@@ -16,9 +16,17 @@ test('intro can start the world and landmark panels can be dismissed', async ({ 
   }
   await expect(page.getByRole('dialog')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'The person behind the keyboard' })).toBeVisible();
+  const closeButton = page.getByRole('button', { name: 'Close panel' });
+  await expect(closeButton).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(closeButton).toBeFocused();
 
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(isMobile
+    ? page.getByRole('button', { name: 'Toggle menu' })
+    : page.getByRole('navigation').getByRole('button', { name: 'ABOUT' })
+  ).toBeFocused();
 });
 
 test('skip intro opens About and mobile navigation opens a selected section', async ({ page, isMobile }) => {
