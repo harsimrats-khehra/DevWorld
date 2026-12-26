@@ -24,6 +24,14 @@ export const projects = [
     featured: true,
   },
   {
+    name: 'Hydra Git Skill',
+    type: 'Developer tooling · Git',
+    description: 'A Git-focused skill and workflow project exploring how to make everyday repository work more consistent.',
+    url: null,
+    status: 'Project',
+    featured: true,
+  },
+  {
     name: 'AIOD REST API',
     type: 'Python · REST API · Open source',
     description: 'Learning collaborative software development through contributions, tests and review workflows in the AI-on-Demand REST API project.',
