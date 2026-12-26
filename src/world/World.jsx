@@ -157,7 +157,11 @@ export default function World({ onSelect, mobileVector, started }) {
     {Array.from({ length: 22 }, (_, index) => {
       const angle = (index / 22) * Math.PI * 2 + .15;
       const radius = 11 + (index % 3) * .8;
-      return <Tree key={index} position={[Math.cos(angle) * radius, .2, Math.sin(angle) * radius]} scale={.7 + (index % 4) * .13} tint={index}/>
+      const x = Math.cos(angle) * radius;
+      const z = Math.sin(angle) * radius;
+      const landmarkZones = [[-6, -5], [0, -9], [6, -5], [-8, 2], [8, 2], [-5, 8], [5, 8], [1, 13]];
+      if (landmarkZones.some(([lx, lz]) => Math.hypot(x - lx, z - lz) < 2.7)) return null;
+      return <Tree key={index} position={[x, .2, z]} scale={.7 + (index % 4) * .13} tint={index}/>
     })}
     <Portal/>
     <Landmark position={[-6, .2, -5]} color="#e4a34c" title="ABOUT" onSelect={onSelect}/>
