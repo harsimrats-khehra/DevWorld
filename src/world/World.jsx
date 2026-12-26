@@ -201,6 +201,15 @@ function CloudBank({ position, scale = 1, tint = 0 }) {
   </Float>;
 }
 
+const WORLD_COLLIDERS = [
+  // Landmark bases.
+  [-6, -5, 1.12], [0, -9, 1.12], [6, -5, 1.12], [-8, 2, 1.12],
+  [8, 2, 1.12], [-5, 8, 1.12], [5, 8, 1.12], [1, 13, 1.12],
+  // Portal platform and the slim path beacons.
+  [0, -1.1, 1.82], [-.95, 4.4, .4], [.85, 2.15, .4],
+  [-1.6, -.65, .4], [-2.15, -3.55, .4], [-1.15, -6.15, .4],
+];
+
 function Player({ mobileVector, started, paused }) {
   const group = useRef();
   const body = useRef();
@@ -209,15 +218,6 @@ function Player({ mobileVector, started, paused }) {
   const leftLeg = useRef();
   const rightLeg = useRef();
   const keys = useRef({});
-  const WORLD_COLLIDERS = [
-    // Landmark bases.
-    [-6, -5, 1.12], [0, -9, 1.12], [6, -5, 1.12], [-8, 2, 1.12],
-    [8, 2, 1.12], [-5, 8, 1.12], [5, 8, 1.12], [1, 13, 1.12],
-    // Portal platform and the slim path beacons.
-    [0, -1.1, 1.82], [-.95, 4.4, .4], [.85, 2.15, .4],
-    [-1.6, -.65, .4], [-2.15, -3.55, .4], [-1.15, -6.15, .4],
-  ];
-
 const direction = useMemo(() => new THREE.Vector3(), []);
   const cameraTarget = useMemo(() => new THREE.Vector3(), []);
   const [jumping, setJumping] = useState(false);
