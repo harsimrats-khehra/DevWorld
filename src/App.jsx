@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { Component, Suspense, lazy, useEffect, useRef, useState } from 'react';
 import {
   ArrowDown, ArrowUp, ArrowUpRight, BookOpen, Github, GraduationCap,
   Info, Joystick, Linkedin, Mail, Map, Menu, MousePointer2, Rocket,
@@ -8,6 +8,30 @@ const GameCanvas = lazy(() => import('./world/GameCanvas.jsx'));
 import { profile, projects, skills, milestones, experience, devLog, learningTracks } from './data/portfolio.js';
 
 const sections = ['ABOUT', 'EXPERIENCE', 'SKILLS', 'PROJECTS', 'TROPHIES', 'BOOKS', 'DEV LOG', 'CONTACT'];
+
+
+class WorldErrorBoundary extends Component {
+  state = { hasError: false };
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="world-error" role="alert">
+          <div>
+            <b>THE 3D WORLD COULDN'T LOAD</b>
+            <p>The portfolio sections are still available. You can try loading the experience again.</p>
+            <button onClick={() => window.location.reload()}>RELOAD EXPERIENCE</button>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 const contentMap = {
   ABOUT: {
@@ -181,7 +205,7 @@ export default function App() {
 
   return <main className="app-shell">
     {!started ? <StartScreen onStart={start} onSkip={skipIntro}/> : <>
-      <div className="game-canvas"><Suspense fallback={<div className="world-loading" role="status">Loading your world…</div>}><GameCanvas onSelect={choose} mobileVector={mobileVector} started={started} paused={!!selected || menuOpen}/></Suspense></div>
+      <div className="game-canvas"><WorldErrorBoundary><Suspense fallback={<div className="world-loading" role="status">Loading your world…</div>}><GameCanvas onSelect={choose} mobileVector={mobileVector} started={started} paused={!!selected || menuOpen}/></Suspense></WorldErrorBoundary></div>
       <header className="game-header">
         <a className="brand" href="#top" onClick={(event) => { event.preventDefault(); setSelected(''); }}><span className="brand-icon">H</span><span>HARSIMRAT <small>DEVWORLD</small></span></a>
         <nav aria-label="Portfolio sections">{sections.map((name) => <button key={name} onClick={() => choose(name)} className={selected === name ? 'active' : ''}>{name}</button>)}</nav>
