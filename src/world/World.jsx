@@ -68,6 +68,7 @@ function Player({ mobileVector, started }) {
   const direction = useMemo(() => new THREE.Vector3(), []);
   const cameraTarget = useMemo(() => new THREE.Vector3(), []);
   const [jumping, setJumping] = useState(false);
+  const [lying, setLying] = useState(false);
   const jumpVelocity = useRef(0);
 
   useFrame((state, delta) => {
@@ -82,7 +83,11 @@ function Player({ mobileVector, started }) {
     group.current.position.x = THREE.MathUtils.clamp(group.current.position.x + direction.x * speed * delta, -13, 13);
     group.current.position.z = THREE.MathUtils.clamp(group.current.position.z + direction.z * speed * delta, -13, 13);
     if (moving) group.current.rotation.y = Math.atan2(direction.x, direction.z) + Math.PI;
-    if (body.current && moving && !jumpVelocity.current) body.current.position.y = .04 + Math.sin(state.clock.elapsedTime * 12) * .045;
+    if (body.current) {
+      body.current.rotation.x = THREE.MathUtils.damp(body.current.rotation.x, lying ? Math.PI / 2 : 0, 8, delta);
+      if (moving && !jumpVelocity.current && !lying) body.current.position.y = .04 + Math.sin(state.clock.elapsedTime * 12) * .045;
+      else if (!lying) body.current.position.y = 0;
+    }
     if (jumpVelocity.current) {
       group.current.position.y += jumpVelocity.current * delta;
       jumpVelocity.current -= 18 * delta;
@@ -98,6 +103,7 @@ function Player({ mobileVector, started }) {
       keys.current[event.code] = true;
       if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.code)) event.preventDefault();
       if (event.code === 'Space' && !jumpVelocity.current) { jumpVelocity.current = 7.4; setJumping(true); }
+      if (event.code === 'KeyL' && !event.repeat) setLying((current) => !current);
     };
     const up = (event) => { keys.current[event.code] = false; };
     window.addEventListener('keydown', down);
