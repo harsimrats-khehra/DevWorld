@@ -122,6 +122,8 @@ function Overlay({ selected, onClose }) {
       document.removeEventListener('keydown', keepFocusInside);
       if (previouslyFocused instanceof HTMLElement && previouslyFocused.isConnected) {
         previouslyFocused.focus();
+      } else {
+        document.querySelector('.menu-toggle')?.focus();
       }
     };
   }, [selected]);
