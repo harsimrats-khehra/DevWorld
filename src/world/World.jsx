@@ -97,8 +97,16 @@ function Player({ mobileVector, started, paused }) {
     if (direction.lengthSq() > 1) direction.normalize();
     const moving = direction.lengthSq() > .01;
     const speed = 5.5;
-    group.current.position.x = THREE.MathUtils.clamp(group.current.position.x + direction.x * speed * delta, -13, 13);
-    group.current.position.z = THREE.MathUtils.clamp(group.current.position.z + direction.z * speed * delta, -13, 13);
+    if (lying) direction.set(0, 0, 0);
+    group.current.position.x += direction.x * speed * delta;
+    group.current.position.z += direction.z * speed * delta;
+    const islandLimit = 14.2;
+    const distanceFromCenter = Math.hypot(group.current.position.x, group.current.position.z);
+    if (distanceFromCenter > islandLimit) {
+      const scale = islandLimit / distanceFromCenter;
+      group.current.position.x *= scale;
+      group.current.position.z *= scale;
+    }
     if (moving) group.current.rotation.y = Math.atan2(direction.x, direction.z) + Math.PI;
     const stride = moving && !jumpVelocity.current && !lying ? Math.sin(state.clock.elapsedTime * 10) * .48 : 0;
     if (body.current) {
@@ -149,6 +157,10 @@ function Player({ mobileVector, started, paused }) {
     window.addEventListener('keydown', down);
     window.addEventListener('keyup', up);
     return () => { window.removeEventListener('keydown', down); window.removeEventListener('keyup', up); };
+  }, [paused]);
+
+  useEffect(() => {
+    if (paused) keys.current = {};
   }, [paused]);
 
   const red = '#d92736';
