@@ -39,6 +39,65 @@ function PathBeacon({ position, color = '#e4b875' }) {
   </group>;
 }
 
+function LandmarkArchitecture({ title, color }) {
+  const stone = '#536879';
+  const light = '#b9c9c7';
+  const glow = color;
+  return <group>
+    {title === 'ABOUT' && <>
+      <mesh position={[0, .62, -.72]} castShadow><boxGeometry args={[1.18, .82, .9]}/><meshStandardMaterial color={stone} flatShading/></mesh>
+      <mesh position={[0, 1.13, -.72]} rotation={[0, Math.PI / 4, 0]} castShadow><coneGeometry args={[.88, .58, 4]}/><meshStandardMaterial color="#c18c5a" flatShading/></mesh>
+      <mesh position={[0, .68, -.245]}><boxGeometry args={[.22, .42, .035]}/><meshStandardMaterial color={glow} emissive={glow} emissiveIntensity={.55}/></mesh>
+      <mesh position={[-.42, .72, -.245]}><boxGeometry args={[.18, .2, .035]}/><meshStandardMaterial color="#d9edf0" emissive="#9ed9e5" emissiveIntensity={.25}/></mesh>
+      <mesh position={[.42, .72, -.245]}><boxGeometry args={[.18, .2, .035]}/><meshStandardMaterial color="#d9edf0" emissive="#9ed9e5" emissiveIntensity={.25}/></mesh>
+    </>}
+    {title === 'EXPERIENCE' && <>
+      {[-.48, .48].map((x) => <mesh key={x} position={[x, .88, -.55]} castShadow><cylinderGeometry args={[.13, .17, 1.35, 8]}/><meshStandardMaterial color={light} metalness={.35} roughness={.48}/></mesh>)}
+      <mesh position={[0, 1.57, -.55]}><boxGeometry args={[1.25, .18, .36]}/><meshStandardMaterial color={glow} emissive={glow} emissiveIntensity={.45}/></mesh>
+      <mesh position={[0, .28, -.55]}><boxGeometry args={[1.42, .16, .52]}/><meshStandardMaterial color={stone}/></mesh>
+      <mesh position={[0, 1.82, -.55]}><coneGeometry args={[.78, .42, 5]}/><meshStandardMaterial color="#c5d3dc" flatShading/></mesh>
+    </>}
+    {title === 'SKILLS' && <>
+      <mesh position={[-.62, .55, -.45]} rotation={[0, 0, .18]}><octahedronGeometry args={[.48, 0]}/><meshStandardMaterial color={glow} emissive={glow} emissiveIntensity={.5} flatShading/></mesh>
+      <mesh position={[.62, .7, -.48]} rotation={[.15, 0, -.2]}><octahedronGeometry args={[.62, 0]}/><meshStandardMaterial color="#7bd4c0" emissive="#2d8c7b" emissiveIntensity={.35} flatShading/></mesh>
+      <mesh position={[0, .42, -.9]} rotation={[0, 0, .1]}><octahedronGeometry args={[.34, 0]}/><meshStandardMaterial color="#c9e8d6" emissive="#8bd8bd" emissiveIntensity={.25} flatShading/></mesh>
+      <mesh position={[0, .3, -.55]}><cylinderGeometry args={[.07, .12, .48, 6]}/><meshStandardMaterial color={stone}/></mesh>
+    </>}
+    {title === 'PROJECTS' && <>
+      <mesh position={[0, .62, -.72]} castShadow><boxGeometry args={[1.35, .8, .95]}/><meshStandardMaterial color="#4a5b69" flatShading/></mesh>
+      <mesh position={[0, 1.13, -.72]}><boxGeometry args={[1.55, .12, 1.12]}/><meshStandardMaterial color="#c58b55" flatShading/></mesh>
+      <mesh position={[.48, 1.42, -.88]}><cylinderGeometry args={[.11, .16, .55, 6]}/><meshStandardMaterial color={stone}/></mesh>
+      <mesh position={[-.3, .66, -.225]}><boxGeometry args={[.38, .35, .035]}/><meshStandardMaterial color={glow} emissive={glow} emissiveIntensity={.6}/></mesh>
+      <mesh position={[.35, .48, -.225]}><boxGeometry args={[.28, .42, .035]}/><meshStandardMaterial color="#b8dce5" emissive="#79b9d1" emissiveIntensity={.35}/></mesh>
+    </>}
+    {title === 'TROPHIES' && <>
+      {[-.58, 0, .58].map((x, i) => <mesh key={x} position={[x, .68 + (i === 1 ? .18 : 0), -.55]}><cylinderGeometry args={[.12, .16, i === 1 ? 1.35 : 1, 8]}/><meshStandardMaterial color={i === 1 ? glow : light} metalness={.45} roughness={.35} emissive={i === 1 ? glow : '#000000'} emissiveIntensity={.28}/></mesh>)}
+      <mesh position={[0, 1.42, -.55]}><torusGeometry args={[.42, .09, 8, 20]}/><meshStandardMaterial color="#e6c47b" metalness={.65} roughness={.28} emissive="#a87931" emissiveIntensity={.45}/></mesh>
+      <mesh position={[0, .2, -.55]}><boxGeometry args={[1.65, .16, .48]}/><meshStandardMaterial color={stone}/></mesh>
+    </>}
+    {title === 'BOOKS' && <>
+      {[-.5, 0, .5].map((x, i) => <group key={x} position={[x, .35, -.55]} rotation={[0, 0, (i - 1) * .12]}>
+        <mesh position={[0, .18, 0]}><boxGeometry args={[.38, .36, .48]}/><meshStandardMaterial color={['#b96e58','#638c9e','#c6a66e'][i]} flatShading/></mesh>
+        <mesh position={[0, .18, .247]}><boxGeometry args={[.025, .28, .012]}/><meshStandardMaterial color="#f0dfbd"/></mesh>
+      </group>)}
+      <mesh position={[0, .83, -.55]}><boxGeometry args={[1.45, .1, .62]}/><meshStandardMaterial color={stone}/></mesh>
+      <mesh position={[0, .22, -.55]}><boxGeometry args={[1.55, .12, .68]}/><meshStandardMaterial color={stone}/></mesh>
+    </>}
+    {title === 'DEV LOG' && <>
+      <mesh position={[0, .78, -.72]} rotation={[-.08, 0, 0]} castShadow><boxGeometry args={[1.25, .88, .18]}/><meshStandardMaterial color="#29394b" metalness={.35} roughness={.42}/></mesh>
+      <mesh position={[0, .82, -.615]}><boxGeometry args={[1.02, .62, .025]}/><meshStandardMaterial color="#142b3c" emissive="#174c63" emissiveIntensity={.3}/></mesh>
+      {[-.16, 0, .16].map((y, i) => <mesh key={y} position={[-.18 + i * .1, .82 + y, -.59]}><boxGeometry args={[.42 - i * .06, .025, .012]}/><meshBasicMaterial color={i === 1 ? glow : '#8cc7d1'}/></mesh>)}
+      <mesh position={[0, .28, -.72]}><boxGeometry args={[1.5, .14, .55]}/><meshStandardMaterial color={stone}/></mesh>
+    </>}
+    {title === 'CONTACT' && <>
+      {[-.58, .58].map((x) => <mesh key={x} position={[x, .85, -.62]}><boxGeometry args={[.2, 1.35, .22]}/><meshStandardMaterial color={light} metalness={.25}/></mesh>)}
+      <mesh position={[0, 1.52, -.62]}><boxGeometry args={[1.45, .2, .28]}/><meshStandardMaterial color={glow} emissive={glow} emissiveIntensity={.42}/></mesh>
+      <mesh position={[0, .3, -.62]}><boxGeometry args={[1.65, .16, .48]}/><meshStandardMaterial color={stone}/></mesh>
+      <mesh position={[0, 1.02, -.48]}><torusGeometry args={[.28, .035, 6, 24]}/><meshStandardMaterial color="#f2d9a8" emissive="#c49a58" emissiveIntensity={.45}/></mesh>
+    </>}
+  </group>;
+}
+
 function Landmark({ position, color, title, onSelect, shape = 'box' }) {
   const [hover, setHover] = useState(false);
   const crystal = useRef();
@@ -54,6 +113,7 @@ function Landmark({ position, color, title, onSelect, shape = 'box' }) {
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, .025, 0]}><ringGeometry args={[1.05, 1.42, 48]}/><meshBasicMaterial color={color} transparent opacity={hover ? .8 : .35}/></mesh>
     <mesh position={[0, .12, 0]}><cylinderGeometry args={[.78, .96, .26, 8]}/><meshStandardMaterial color="#26364a" metalness={.35} roughness={.5}/></mesh>
     <mesh position={[0, .26, 0]}><cylinderGeometry args={[.55, .72, .08, 8]}/><meshStandardMaterial color={color} emissive={color} emissiveIntensity={.4}/></mesh>
+    <LandmarkArchitecture title={title} color={color}/>
     <Float speed={1.15} floatIntensity={.16} rotationIntensity={.08}>
       <mesh ref={crystal} position={[0, 1.28, 0]} castShadow
         onPointerOver={(event) => { event.stopPropagation(); setHover(true); document.body.style.cursor = 'pointer'; }}
