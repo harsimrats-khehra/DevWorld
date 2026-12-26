@@ -20,7 +20,7 @@ function StartScreen({ onStart }) {
 function MobilePad({ setVector, jump }) {
   const press = (x,y) => setVector({x,y});
   return <div className="mobile-pad" onContextMenu={e=>e.preventDefault()}>
-    <div className="dpad"><button onTouchStart={()=>press(0,1)} onTouchEnd={()=>press(0,0)} onMouseDown={()=>press(0,1)} onMouseUp={()=>press(0,0)} aria-label="Move forward"><ArrowDown/></button><div><button onTouchStart={()=>press(-1,0)} onTouchEnd={()=>press(0,0)} onMouseDown={()=>press(-1,0)} onMouseUp={()=>press(0,0)} aria-label="Move left">‹</button><button onTouchStart={()=>press(1,0)} onTouchEnd={()=>press(0,0)} onMouseDown={()=>press(1,0)} onMouseUp={()=>press(0,0)} aria-label="Move right">›</button></div><button onTouchStart={()=>press(0,-1)} onTouchEnd={()=>press(0,0)} onMouseDown={()=>press(0,-1)} onMouseUp={()=>press(0,0)} aria-label="Move backward"><ArrowDown/></button></div>
+    <div className="dpad"><button onTouchStart={()=>press(0,1)} onTouchEnd={()=>press(0,0)} onMouseDown={()=>press(0,1)} onMouseUp={()=>press(0,0)} aria-label="Move forward"><ArrowUp/></button><div><button onTouchStart={()=>press(-1,0)} onTouchEnd={()=>press(0,0)} onMouseDown={()=>press(-1,0)} onMouseUp={()=>press(0,0)} aria-label="Move left">‹</button><button onTouchStart={()=>press(1,0)} onTouchEnd={()=>press(0,0)} onMouseDown={()=>press(1,0)} onMouseUp={()=>press(0,0)} aria-label="Move right">›</button></div><button onTouchStart={()=>press(0,-1)} onTouchEnd={()=>press(0,0)} onMouseDown={()=>press(0,-1)} onMouseUp={()=>press(0,0)} aria-label="Move backward"><ArrowDown/></button></div>
     <button className="jump-button" onClick={jump}>JUMP</button>
   </div>;
 }
