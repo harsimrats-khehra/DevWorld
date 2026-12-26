@@ -218,7 +218,7 @@ function Player({ mobileVector, started, paused }) {
   const leftLeg = useRef();
   const rightLeg = useRef();
   const keys = useRef({});
-const direction = useMemo(() => new THREE.Vector3(), []);
+  const direction = useMemo(() => new THREE.Vector3(), []);
   const cameraTarget = useMemo(() => new THREE.Vector3(), []);
   const [jumping, setJumping] = useState(false);
   const [lying, setLying] = useState(false);
@@ -251,9 +251,14 @@ const direction = useMemo(() => new THREE.Vector3(), []);
         const offsetZ = nextZ - landmarkZ;
         const distance = Math.hypot(offsetX, offsetZ);
         if (distance < radius) {
-          const safeDistance = Math.max(distance, 0.001);
-          const pushX = distance > 0.001 ? offsetX / safeDistance : -direction.x;
-          const pushZ = distance > 0.001 ? offsetZ / safeDistance : -direction.z;
+          // Resolve a zero-distance overlap deterministically, even when the player is stationary.
+          const directionLength = Math.hypot(direction.x, direction.z);
+          const pushX = distance > 0.001
+            ? offsetX / distance
+            : directionLength > 0.001 ? -direction.x / directionLength : 1;
+          const pushZ = distance > 0.001
+            ? offsetZ / distance
+            : directionLength > 0.001 ? -direction.z / directionLength : 0;
           nextX = landmarkX + pushX * radius;
           nextZ = landmarkZ + pushZ * radius;
         }
