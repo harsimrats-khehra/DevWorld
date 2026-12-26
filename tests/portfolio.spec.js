@@ -87,3 +87,20 @@ test('every portfolio landmark updates exploration progress', async ({ page, isM
   await expect(page.getByText('World discovered', { exact: true })).toBeVisible();
 });
 
+
+
+test('portfolio navigation remains usable if the 3D renderer fails to load', async ({ page, isMobile }) => {
+  await page.route('**/GameCanvas-*.js', (route) => route.abort());
+  await page.goto('/');
+  await page.getByRole('button', { name: /START QUEST/i }).click();
+
+  await expect(page.getByRole('alert')).toContainText("THE 3D WORLD COULDN'T LOAD");
+  if (isMobile) {
+    await page.getByRole('button', { name: 'Toggle menu' }).click();
+    await page.locator('.mobile-menu').getByRole('button', { name: 'ABOUT', exact: true }).click();
+  } else {
+    await page.getByRole('navigation', { name: 'Portfolio sections' }).getByRole('button', { name: 'ABOUT', exact: true }).click();
+  }
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'The person behind the keyboard' })).toBeVisible();
+});
