@@ -61,7 +61,7 @@ function Portal() {
   </group>;
 }
 
-function Player({ mobileVector, started }) {
+function Player({ mobileVector, started, paused }) {
   const group = useRef();
   const body = useRef();
   const keys = useRef({});
@@ -72,7 +72,7 @@ function Player({ mobileVector, started }) {
   const jumpVelocity = useRef(0);
 
   useFrame((state, delta) => {
-    if (!group.current || !started) return;
+    if (!group.current || !started || paused) return;
     const input = keys.current;
     const forward = (input.KeyW || input.ArrowUp ? 1 : 0) - (input.KeyS || input.ArrowDown ? 1 : 0) + (mobileVector?.y || 0);
     const side = (input.KeyD || input.ArrowRight ? 1 : 0) - (input.KeyA || input.ArrowLeft ? 1 : 0) + (mobileVector?.x || 0);
@@ -103,7 +103,7 @@ function Player({ mobileVector, started }) {
       keys.current[event.code] = true;
       if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.code)) event.preventDefault();
       if (event.code === 'Space' && !jumpVelocity.current) { jumpVelocity.current = 7.4; setJumping(true); }
-      if (event.code === 'KeyL' && !event.repeat) setLying((current) => !current);
+      if (!paused && event.code === 'KeyL' && !event.repeat) setLying((current) => !current);
     };
     const up = (event) => { keys.current[event.code] = false; };
     window.addEventListener('keydown', down);
@@ -146,7 +146,7 @@ function Island() {
   </>;
 }
 
-export default function World({ onSelect, mobileVector, started }) {
+export default function World({ onSelect, mobileVector, started, paused }) {
   return <>
     <color attach="background" args={['#9dbbd0']}/>
     <fog attach="fog" args={['#9dbbd0', 20, 48]}/>
@@ -172,7 +172,7 @@ export default function World({ onSelect, mobileVector, started }) {
     <Landmark position={[-5, .2, 8]} color="#d5b96c" title="BOOKS" onSelect={onSelect} shape="sphere"/>
     <Landmark position={[5, .2, 8]} color="#6db4c4" title="DEV LOG" onSelect={onSelect}/>
     <Landmark position={[1, .2, 13]} color="#d98b70" title="CONTACT" onSelect={onSelect}/>
-    <Player mobileVector={mobileVector} started={started}/>
+    <Player mobileVector={mobileVector} started={started} paused={paused}/>
     <Sparkles count={115} scale={[34, 10, 34]} size={2} speed={.25} opacity={.45} color="#ffffff"/>
   </>;
 }
