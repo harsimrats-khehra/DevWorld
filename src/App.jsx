@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { Loader } from '@react-three/drei';
 import {
@@ -87,11 +87,50 @@ function MobilePad({ setVector, jump, rest, webShoot }) {
 }
 
 function Overlay({ selected, onClose }) {
+  const panelRef = useRef(null);
+
+  useEffect(() => {
+    if (!selected || !contentMap[selected]) return undefined;
+
+    const previouslyFocused = document.activeElement;
+    const panel = panelRef.current;
+    const firstFocusable = panel?.querySelector('button, a[href], input, [tabindex]:not([tabindex="-1"])');
+    firstFocusable?.focus();
+
+    const keepFocusInside = (event) => {
+      if (event.key !== 'Tab' || !panel) return;
+      const focusable = [...panel.querySelectorAll('button, a[href], input, [tabindex]:not([tabindex="-1"])')]
+        .filter((element) => !element.disabled && element.getAttribute('aria-hidden') !== 'true');
+      if (!focusable.length) {
+        event.preventDefault();
+        panel.focus();
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener('keydown', keepFocusInside);
+    return () => {
+      document.removeEventListener('keydown', keepFocusInside);
+      if (previouslyFocused instanceof HTMLElement && previouslyFocused.isConnected) {
+        previouslyFocused.focus();
+      }
+    };
+  }, [selected]);
+
   if (!selected || !contentMap[selected]) return null;
   const item = contentMap[selected];
   const Icon = item.icon;
   return <div className="panel-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-    <section className="info-panel" role="dialog" aria-modal="true" aria-labelledby="panel-title">
+    <section ref={panelRef} className="info-panel" role="dialog" aria-modal="true" aria-labelledby="panel-title" tabIndex={-1}>
       <div className="panel-top"><span><Icon size={16}/> FIELD NOTES / {selected}</span><button onClick={onClose} aria-label="Close panel"><X/></button></div>
       <h2 id="panel-title">{item.title}</h2>
       <div className="panel-body">{item.body}</div>
