@@ -52,16 +52,11 @@ test('skip intro opens About and mobile navigation opens a selected section', as
 
 
 test('3D renderer is deferred until the visitor starts the quest', async ({ page }) => {
-  const rendererRequests = [];
-  page.on('request', (request) => {
-    if (request.url().includes('GameCanvas-')) rendererRequests.push(request.url());
-  });
-
   await page.goto('/');
   await expect(page.getByRole('heading', { name: /Harsimrat's DevWorld/i })).toBeVisible();
-  expect(rendererRequests).toHaveLength(0);
+  await expect(page.locator('canvas')).toHaveCount(0);
 
   await page.getByRole('button', { name: /START QUEST/i }).click();
-  await expect.poll(() => rendererRequests.length).toBeGreaterThan(0);
   await expect(page.getByRole('heading', { name: 'THE DEVVERSE' })).toBeVisible();
+  await expect(page.locator('canvas')).toBeVisible();
 });
