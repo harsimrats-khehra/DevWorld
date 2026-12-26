@@ -26,6 +26,19 @@ npm run build
 npm run preview
 ```
 
+## Browser smoke tests
+
+The Playwright suite checks the intro flow, landmark panels, Escape-to-close behavior and mobile navigation in desktop and mobile Chromium projects.
+
+Install the browser once, then run the tests:
+
+```bash
+npx playwright install chromium
+npm run test:e2e
+```
+
+GitHub Actions runs the production build and browser smoke tests on pushes to `main` and pull requests.
+
 ## Customize the portfolio
 
 Edit `src/data/portfolio.js` to update the profile, projects, skills, education, milestones and dev log.
