@@ -69,7 +69,7 @@ function StartScreen({ onStart, onSkip }) {
   </div>;
 }
 
-function MobilePad({ setVector, jump }) {
+function MobilePad({ setVector, jump, rest }) {
   const press = (x, y) => (event) => { event.preventDefault(); event.currentTarget.setPointerCapture(event.pointerId); setVector({ x, y }); };
   const release = () => setVector({ x: 0, y: 0 });
   return <div className="mobile-pad" onContextMenu={(event) => event.preventDefault()}>
@@ -81,7 +81,7 @@ function MobilePad({ setVector, jump }) {
       </div>
       <button onPointerDown={press(0, -1)} onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release} aria-label="Move backward"><ArrowDown/></button>
     </div>
-    <button className="jump-button" onClick={jump}>JUMP</button>
+    <button className="jump-button" onClick={jump}>JUMP</button><button className="rest-button" onClick={rest}>REST</button>
   </div>;
 }
 
@@ -116,6 +116,7 @@ export default function App() {
   const start = () => setStarted(true);
   const skipIntro = () => { setStarted(true); choose('ABOUT'); };
   const jump = () => window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space', bubbles: true }));
+  const rest = () => { window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyL', bubbles: true })); window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyL', bubbles: true })); };
 
   useEffect(() => {
     const onKeyDown = (event) => {
@@ -139,7 +140,7 @@ export default function App() {
       <div className="world-title"><span className="live-label"><i/> WORLD 01 · THE BUILDER'S GROVE</span><h1>THE<br/><em>DEVVERSE</em></h1><p>{profile.role}. Explore the places that make up my journey.</p></div>
       <div className="quest-card"><div className="quest-icon"><Compass size={18}/></div><div><small>ACTIVE QUEST</small><b>Discover my world</b><span>Visit the glowing landmarks</span></div><span className="quest-count">{String(visited.length).padStart(2, '0')} / 08</span></div>
       {showHelp && !selected && !menuOpen && <div className="controls-hint"><button className="hint-close" onClick={() => setShowHelp(false)} aria-label="Dismiss controls"><X size={13}/></button><b><MousePointer2 size={14}/> HOW TO EXPLORE</b><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move around</span><span><kbd>SPACE</kbd> Jump</span><span><kbd>L</kbd> Lie down / stand up</span><span>Tap a glowing landmark to explore</span></div>}
-      {!selected && !menuOpen && <MobilePad setVector={setMobileVector} jump={jump}/>}
+      {!selected && !menuOpen && <MobilePad setVector={setMobileVector} jump={jump} rest={rest}/>}
       <div className="bottom-status"><span><ShieldCheck size={14}/> PORTFOLIO BUILD 0.2</span><span>MOVE TO EXPLORE <i>·</i> CLICK TO INTERACT</span></div>
       <Overlay selected={selected} onClose={() => setSelected('')}/>
     </>}
