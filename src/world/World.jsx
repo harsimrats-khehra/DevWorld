@@ -13,6 +13,32 @@ function Tree({ position, scale = 1, tint = 0 }) {
   </group>;
 }
 
+
+function FloatingShard({ position, scale = 1, tint = 0 }) {
+  const colors = ['#527b83', '#648b89', '#788d83'];
+  return <Float speed={.35 + tint * .025} rotationIntensity={.12} floatIntensity={.1}>
+    <group position={position} scale={scale}>
+      <mesh rotation={[.18 + tint * .04, .3 + tint * .11, .12]} castShadow>
+        <dodecahedronGeometry args={[1, 0]}/>
+        <meshStandardMaterial color={colors[tint % colors.length]} roughness={.92} flatShading/>
+      </mesh>
+      <mesh position={[.12, -.18, .22]} rotation={[.2, .4, .1]}>
+        <octahedronGeometry args={[.34, 0]}/>
+        <meshBasicMaterial color="#9ce7e4" transparent opacity={.62}/>
+      </mesh>
+    </group>
+  </Float>;
+}
+
+function PathBeacon({ position, color = '#e4b875' }) {
+  return <group position={position}>
+    <mesh position={[0, .12, 0]}><cylinderGeometry args={[.22, .28, .24, 8]}/><meshStandardMaterial color="#34495a" metalness={.4} roughness={.55}/></mesh>
+    <mesh position={[0, .48, 0]}><cylinderGeometry args={[.075, .12, .52, 7]}/><meshStandardMaterial color="#8b7659" metalness={.25}/></mesh>
+    <mesh position={[0, .79, 0]}><icosahedronGeometry args={[.17, 0]}/><meshStandardMaterial color={color} emissive={color} emissiveIntensity={1.25} flatShading/></mesh>
+    <pointLight position={[0, .82, 0]} color={color} intensity={.65} distance={3.2}/>
+  </group>;
+}
+
 function Landmark({ position, color, title, onSelect, shape = 'box' }) {
   const [hover, setHover] = useState(false);
   const crystal = useRef();
@@ -261,6 +287,13 @@ export default function World({ onSelect, mobileVector, started, paused }) {
     <hemisphereLight args={['#e6f4ff', '#59745e', .8]}/>
     <directionalLight position={[7, 14, 6]} intensity={2.1} castShadow shadow-mapSize={[2048, 2048]}/>
     <Island/>
+    {Array.from({ length: 18 }, (_, index) => {
+      const angle = (index / 18) * Math.PI * 2 + .12;
+      const radius = 15.1 + (index % 3) * .75;
+      const y = -1.05 - (index % 4) * .48;
+      const position = [Math.cos(angle) * radius, y, Math.sin(angle) * radius];
+      return <FloatingShard key={index} position={position} scale={.42 + (index % 3) * .17} tint={index}/>;
+    })}
     {Array.from({ length: 22 }, (_, index) => {
       const angle = (index / 22) * Math.PI * 2 + .15;
       const radius = 11 + (index % 3) * .8;
@@ -271,6 +304,11 @@ export default function World({ onSelect, mobileVector, started, paused }) {
       return <Tree key={index} position={[x, .2, z]} scale={.7 + (index % 4) * .13} tint={index}/>
     })}
     <Portal/>
+    <PathBeacon position={[-.95, .2, 4.4]} color="#e6c17d"/>
+    <PathBeacon position={[.85, .2, 2.15]} color="#9bd9d2"/>
+    <PathBeacon position={[-1.6, .2, -.65]} color="#e6c17d"/>
+    <PathBeacon position={[-2.15, .2, -3.55]} color="#9bd9d2"/>
+    <PathBeacon position={[-1.15, .2, -6.15]} color="#e6c17d"/>
     <Landmark position={[-6, .2, -5]} color="#e4a34c" title="ABOUT" onSelect={onSelect}/>
     <Landmark position={[0, .2, -9]} color="#6c8fe8" title="EXPERIENCE" onSelect={onSelect} shape="sphere"/>
     <Landmark position={[6, .2, -5]} color="#55b9a0" title="SKILLS" onSelect={onSelect}/>
