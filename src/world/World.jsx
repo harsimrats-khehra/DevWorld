@@ -95,6 +95,31 @@ function WebLine({ points, color = '#7fd8f4', radius = .012 }) {
   </mesh>;
 }
 
+function CloudBank({ position, scale = 1, tint = 0 }) {
+  const shades = ['#eef7f7', '#dcecf0', '#e5edf4'];
+  const color = shades[tint % shades.length];
+  return <Float speed={.18 + tint * .012} rotationIntensity={.025} floatIntensity={.12}>
+    <group position={position} scale={scale}>
+      <mesh position={[-1.05, 0, 0]} scale={[1.45, .42, .72]}>
+        <sphereGeometry args={[1, 12, 8]}/>
+        <meshBasicMaterial color={color} transparent opacity={.16} depthWrite={false}/>
+      </mesh>
+      <mesh position={[0, .18, 0]} scale={[1.2, .58, .82]}>
+        <sphereGeometry args={[1, 12, 8]}/>
+        <meshBasicMaterial color={color} transparent opacity={.2} depthWrite={false}/>
+      </mesh>
+      <mesh position={[1.05, -.04, .08]} scale={[1.35, .38, .7]}>
+        <sphereGeometry args={[1, 12, 8]}/>
+        <meshBasicMaterial color={color} transparent opacity={.15} depthWrite={false}/>
+      </mesh>
+      <mesh position={[.2, .34, -.08]} scale={[.68, .34, .55]}>
+        <sphereGeometry args={[1, 10, 8]}/>
+        <meshBasicMaterial color="#ffffff" transparent opacity={.12} depthWrite={false}/>
+      </mesh>
+    </group>
+  </Float>;
+}
+
 function Player({ mobileVector, started, paused }) {
   const group = useRef();
   const body = useRef();
@@ -306,6 +331,13 @@ export default function World({ onSelect, mobileVector, started, paused }) {
       const position = [Math.cos(angle) * radius, y, Math.sin(angle) * radius];
       return <FloatingShard key={index} position={position} scale={.42 + (index % 3) * .17} tint={index}/>;
     })}
+    {[
+      [22, -2.8, -15], [-22, -3.2, -11], [25, -3.8, 10],
+      [-24, -2.6, 14], [1, -4.2, -27], [-3, -3.5, 27],
+      [18, -4.6, 23], [-18, -4.1, -24],
+    ].map((position, index) => (
+      <CloudBank key={index} position={position} scale={1.7 + (index % 3) * .42} tint={index}/>
+    ))}
     {Array.from({ length: 22 }, (_, index) => {
       const angle = (index / 22) * Math.PI * 2 + .15;
       const radius = 11 + (index % 3) * .8;
