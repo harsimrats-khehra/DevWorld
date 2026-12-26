@@ -319,17 +319,27 @@ const direction = useMemo(() => new THREE.Vector3(), []);
   });
 
   useEffect(() => {
+    const clearKeys = () => { keys.current = {}; };
     const down = (event) => {
+      if (paused) return;
       keys.current[event.code] = true;
       if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.code)) event.preventDefault();
-      if (event.code === 'Space' && !paused && !jumpVelocity.current) { jumpVelocity.current = 7.4; setJumping(true); setLying(false); }
-      if (!paused && event.code === 'KeyE' && !event.repeat) { setWebShot(true); webTimer.current = .52; }
-      if (!paused && event.code === 'KeyL' && !event.repeat) setLying((current) => !current);
+      if (event.code === 'Space' && !jumpVelocity.current) { jumpVelocity.current = 7.4; setJumping(true); setLying(false); }
+      if (event.code === 'KeyE' && !event.repeat) { setWebShot(true); webTimer.current = .52; }
+      if (event.code === 'KeyL' && !event.repeat) setLying((current) => !current);
     };
     const up = (event) => { keys.current[event.code] = false; };
+    const clearWhenHidden = () => { if (document.hidden) clearKeys(); };
     window.addEventListener('keydown', down);
     window.addEventListener('keyup', up);
-    return () => { window.removeEventListener('keydown', down); window.removeEventListener('keyup', up); };
+    window.addEventListener('blur', clearKeys);
+    document.addEventListener('visibilitychange', clearWhenHidden);
+    return () => {
+      window.removeEventListener('keydown', down);
+      window.removeEventListener('keyup', up);
+      window.removeEventListener('blur', clearKeys);
+      document.removeEventListener('visibilitychange', clearWhenHidden);
+    };
   }, [paused]);
 
   useEffect(() => {
