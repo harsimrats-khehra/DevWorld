@@ -52,3 +52,10 @@
   .dialogue-box p{line-height:1.15;overflow-wrap:anywhere}
   .dialogue-box>span{align-self:center;flex:none}
 }
+
+
+/* Keyboard and touch-friendly alternatives to the canvas landmark hit areas. */
+.world-destinations{position:absolute;left:50%;bottom:88px;transform:translateX(-50%);z-index:3;display:flex;justify-content:center;flex-wrap:wrap;gap:6px;width:min(760px,92%);pointer-events:none}
+.world-destinations button{pointer-events:auto;display:inline-flex;align-items:center;gap:5px;padding:6px 9px;background:rgba(13,10,12,.88);border:1px solid #766266;color:#eee4df;font:8px 'Press Start 2P';box-shadow:2px 2px #000;transition:background .15s,border-color .15s,transform .15s}
+.world-destinations button:hover,.world-destinations button:focus-visible{background:#6e2623;border-color:#efb65f;transform:translateY(-2px)}
+@media(max-width:600px){.world-destinations{bottom:78px;width:96%;gap:4px}.world-destinations button{font-size:6px;padding:6px 5px;gap:2px}}
