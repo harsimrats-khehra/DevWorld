@@ -82,3 +82,15 @@ test('Skills and Books sections are reachable from navigation',async({page})=>{
   await expect(page.getByRole('heading',{name:'Learning Shelf'})).toBeVisible();
   await expect(page.getByText(/Jakob Jenkov/)).toBeVisible();
 });
+
+
+test('mobile world preserves its landscape canvas and announces dialogue',async({page,isMobile})=>{
+  test.skip(!isMobile,'Mobile viewport coverage');
+  await page.goto('/');
+  const canvas=page.locator('canvas.pixel-world');
+  await expect(canvas).toBeVisible();
+  const bounds=await canvas.boundingBox();
+  expect(bounds.width/bounds.height).toBeCloseTo(960/430,1);
+  await expect(page.locator('.dialogue-box')).toHaveAttribute('aria-live','polite');
+  await expect(page.locator('.dialogue-box')).toBeVisible();
+});
