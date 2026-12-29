@@ -7,6 +7,11 @@ const pages = [
   ['OPEN SOURCE', '/opensource'], ['TROPHIES', '/achievements'], ['BOOKS', '/books'], ['DEV LOG', '/blog'], ['CONTACT', '/contact'],
 ];
 
+const worldDestinations = [
+  ['ABOUT', '/about'], ['PROJECTS', '/projects'], ['OPEN SOURCE', '/opensource'],
+  ['ACHIEVEMENTS', '/achievements'], ['CONTACT', '/contact'],
+];
+
 function PixelWorld({ onNavigate }) {
   const canvasRef = useRef(null);
   const [dialogue, setDialogue] = useState('Welcome to DevWorld. Scroll to explore the portfolio or click a landmark.');
@@ -242,6 +247,7 @@ function PixelWorld({ onNavigate }) {
 
   return <section className="game-stage" aria-label="2D pixel-art portfolio world">
     <canvas ref={canvasRef} className="pixel-world" aria-label="Server Forge pixel-art portfolio world. Scroll the page or click a landmark to explore."/>
+    <nav className="world-destinations" aria-label="World landmarks">{worldDestinations.map(([label,path])=><button key={path} onClick={()=>onNavigate(path)}>{label}<ChevronRight size={12}/></button>)}</nav>
     <div className="game-hud"><div className="hud-title">{worldName}</div><div className="hud-progress"><span>{progress}/5 LANDMARKS VISITED</span><i><b style={{width:`${progress*20}%`}}/></i></div></div>
     <div className="dialogue-box" role="status" aria-live="polite"><div className="dialogue-avatar" aria-hidden="true">H</div><div><small>HARSIMRAT</small><p>{dialogue}</p></div><span>▼</span></div>
   </section>;
