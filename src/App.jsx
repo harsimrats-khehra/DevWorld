@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowUpRight, Github, Linkedin, Mail, Menu, X, ChevronRight, Gamepad2, ExternalLink } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, Github, Linkedin, Mail, Menu as MenuIcon, X, ChevronRight, Gamepad2, ExternalLink } from 'lucide-react';
 import { profile, projects, skills, milestones, openSource, devLog } from './data/portfolio.js';
 
 const pages = [
@@ -104,7 +104,7 @@ function PixelWorld({ onNavigate }) {
 }
 
 function Menu({open,setOpen,navigate}) {
-  return <><button className="menu-button" onClick={()=>setOpen(!open)} aria-expanded={open}><Menu size={18}/> MENU</button>{open&&<div className="pixel-menu"><button className="menu-close" onClick={()=>setOpen(false)}><X size={16}/> CLOSE</button>{pages.map(([label,path])=><button key={path} onClick={()=>{setOpen(false);navigate(path);}}>{label}<ChevronRight size={14}/></button>)}</div>}</>;
+  return <><button className="menu-button" onClick={()=>setOpen(!open)} aria-expanded={open}><MenuIcon size={18}/> MENU</button>{open&&<div className="pixel-menu"><button className="menu-close" onClick={()=>setOpen(false)}><X size={16}/> CLOSE</button>{pages.map(([label,path])=><button key={path} onClick={()=>{setOpen(false);navigate(path);}}>{label}<ChevronRight size={14}/></button>)}</div>}</>;
 }
 
 function PixelCard({eyebrow,title,description,tags=[],href,action='GITHUB'}) {
