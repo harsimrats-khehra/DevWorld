@@ -243,7 +243,7 @@ function PixelWorld({ onNavigate }) {
   return <section className="game-stage" aria-label="2D pixel-art portfolio world">
     <canvas ref={canvasRef} className="pixel-world" aria-label="Server Forge pixel-art portfolio world. Scroll the page or click a landmark to explore."/>
     <div className="game-hud"><div className="hud-title">{worldName}</div><div className="hud-progress"><span>{progress}/5 LANDMARKS VISITED</span><i><b style={{width:`${progress*20}%`}}/></i></div></div>
-    <div className="dialogue-box"><div className="dialogue-avatar">H</div><div><small>HARSIMRAT</small><p>{dialogue}</p></div><span>▼</span></div>
+    <div className="dialogue-box" role="status" aria-live="polite"><div className="dialogue-avatar" aria-hidden="true">H</div><div><small>HARSIMRAT</small><p>{dialogue}</p></div><span>▼</span></div>
   </section>;
 }
 
