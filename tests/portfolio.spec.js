@@ -35,3 +35,19 @@ test('contact form and mobile layout render',async({page,isMobile})=>{
   await expect(page.getByLabel('MESSAGE')).toBeVisible();
   if(isMobile) await expect(page.locator('.contact-grid')).toBeVisible();
 });
+
+test('Career Mode is reachable from the portfolio menu',async({page})=>{
+  await page.goto('/');
+  await page.getByRole('button',{name:/MENU/i}).click();
+  await page.getByRole('button',{name:'CAREER MODE'}).click();
+  await expect(page).toHaveURL(/\\/career$/);
+  await expect(page.getByRole('heading',{name:'Career Mode'})).toBeVisible();
+  await expect(page.getByText(/IKGPTU/)).toBeVisible();
+});
+
+test('Dev Log category filters narrow the entries',async({page})=>{
+  await page.goto('/blog');
+  await page.getByRole('button',{name:'OPEN SOURCE'}).click();
+  await expect(page.getByRole('heading',{name:'AIOD REST API contribution'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Hydra-Git'})).toHaveCount(0);
+});
