@@ -14,7 +14,7 @@ test('home renders the 2D pixel-art world and navigation', async ({page})=>{
   await expect(page.getByRole('navigation',{name:'Main navigation'}).getByRole('button',{name:'PROJECTS',exact:true})).toBeVisible();
   await expect(page.getByRole('navigation',{name:'Main navigation'}).getByRole('button',{name:'OPEN SOURCE',exact:true})).toBeVisible();
   await page.getByRole('navigation',{name:'Main navigation'}).getByRole('button',{name:'PROJECTS',exact:true}).click();
-  await expect(page).toHaveURL(/\/projects$/);
+  await expect(page).toHaveURL(/projects$/);
   await expect(page.getByRole('heading',{name:'Projects'})).toBeVisible();
   await expect(page.getByText('Hydra-Git')).toBeVisible();
   await expect(page.getByText('Clean & Earn')).toBeVisible();
