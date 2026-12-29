@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowUpRight, Github, Linkedin, Mail, Menu as MenuIcon, X, ChevronRight, Gamepad2, ExternalLink } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, Github, Linkedin, Mail, Menu as MenuIcon, X, ChevronRight } from 'lucide-react';
 import { profile, projects, skills, milestones, openSource, devLog } from './data/portfolio.js';
 
 const pages = [
