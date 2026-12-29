@@ -14,8 +14,10 @@ const worldDestinations = [
 
 function PixelWorld({ onNavigate }) {
   const canvasRef = useRef(null);
+  const trackRef = useRef(null);
   const [dialogue, setDialogue] = useState('Welcome to DevWorld. Scroll to explore the portfolio or click a landmark.');
   const [progress, setProgress] = useState(0);
+  const [scrollProgress, setScrollProgress] = useState(0);
   const worldName = 'WORLD 1 · THE SERVER FORGE';
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -32,7 +34,7 @@ function PixelWorld({ onNavigate }) {
     ];
     const stars = Array.from({length:130},(_,i)=>({x:(i*173)%W,y:(i*83)%245,s:i%9===0?3:2,a:.35+(i%5)*.12}));
     const buildings = Array.from({length:26},(_,i)=>({x:i*42-5,w:28+(i%4)*8,h:65+(i*37)%145,shade:i%3}));
-    let raf=0, camera=0, near=-1, hovered=-1, completed=new Set();
+    let raf=0, camera=0, near=-1, hovered=-1, travel=0, lastScrollFocus=-1, completed=new Set();
 
     const rect=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));};
     const text=(value,x,y,size=10,color='#f1e8e5',align='left')=>{ctx.fillStyle=color;ctx.font=`bold ${size}px monospace`;ctx.textAlign=align;ctx.fillText(value,x,y);ctx.textAlign='left';};
@@ -53,7 +55,8 @@ function PixelWorld({ onNavigate }) {
     };
     const draw=()=>{
       camera=0;
-      near=-1;
+      const scrollFocus=travel>0.015?objects.reduce((best,o,i)=>Math.abs(o.x-(112+travel*760))<Math.abs(objects[best].x-(112+travel*760))?i:best,0):-1;
+      near=scrollFocus;
       ctx.clearRect(0,0,W,H);
       // The Server Forge: a storybook RPG environment with warm industrial light.
       const sky=ctx.createLinearGradient(0,0,0,H);
@@ -158,7 +161,7 @@ function PixelWorld({ onNavigate }) {
       objects.forEach((o,i)=>{
         const x=o.x-camera;
         if(x<-70||x>W+70)return;
-        const active=hovered===i;
+        const active=hovered===i||scrollFocus===i;
         const glow=active?'#fff0c8':o.color;
         const stone='#343039', shade='#211d25', trim='#8b6048';
         rect(x-34,296,68,8,'#08090c');
@@ -217,13 +220,14 @@ function PixelWorld({ onNavigate }) {
         }
       });
       // The character is a visual guide; navigation stays scroll-and-click.
-      drawHero(player.x-camera,307,0,false);
+      player.x=112+travel*760;
+      drawHero(player.x-camera,307,travel*18,false);
       // Keep canvas art clear; the accessible DOM HUD owns title and progress.
-      text('CLICK A MARKER TO EXPLORE',W-76,28,10,'#f2e8e4','right');
+      text('SCROLL TO TRAVEL · CLICK TO ENTER',W-76,28,9,'#f2e8e4','right');
       rect(0,0,W,3,'#241b1d');
       raf=requestAnimationFrame(draw);
     };
-    const interact=()=>{if(near<0){setDialogue('Click a landmark to explore that section.');return;}const o=objects[near];completed.add(near);setProgress(completed.size);setDialogue(o.message);onNavigate(o.path);};
+    const interact=()=>{if(near<0){setDialogue('Scroll through the world or click a landmark to explore.');return;}const o=objects[near];completed.add(near);setProgress(completed.size);setDialogue(o.message);onNavigate(o.path);};
     const markerAt=(e)=>{
       const r=canvas.getBoundingClientRect();
       const x=(e.clientX-r.left)/r.width*W+camera;
@@ -233,24 +237,39 @@ function PixelWorld({ onNavigate }) {
     const onMove=(e)=>{hovered=markerAt(e);canvas.style.cursor=hovered>=0?'pointer':'default';};
     const onLeave=()=>{hovered=-1;canvas.style.cursor='default';};
     const onClick=(e)=>{const o=markerAt(e);if(o>=0){near=o;interact();}};
+    const updateTravel=()=>{
+      const track=trackRef.current;
+      if(!track)return;
+      const bounds=track.getBoundingClientRect();
+      const range=Math.max(1,bounds.height-window.innerHeight);
+      travel=Math.min(1,Math.max(0,-bounds.top/range));
+      const focus=travel>0.015?objects.reduce((best,o,i)=>Math.abs(o.x-(112+travel*760))<Math.abs(objects[best].x-(112+travel*760))?i:best,0):-1;
+      if(focus!==lastScrollFocus&&focus>=0){setDialogue(objects[focus].message);lastScrollFocus=focus;}
+      setScrollProgress(Math.round(travel*100));
+    };
+    window.addEventListener('scroll',updateTravel,{passive:true});
+    window.addEventListener('resize',updateTravel);
+    updateTravel();
     canvas.addEventListener('mousemove',onMove);
     canvas.addEventListener('mouseleave',onLeave);
     canvas.addEventListener('click',onClick);
     raf=requestAnimationFrame(draw);
     return()=>{
       cancelAnimationFrame(raf);
+      window.removeEventListener('scroll',updateTravel);
+      window.removeEventListener('resize',updateTravel);
       canvas.removeEventListener('mousemove',onMove);
       canvas.removeEventListener('mouseleave',onLeave);
       canvas.removeEventListener('click',onClick);
     };
   },[onNavigate]);
 
-  return <section className="game-stage" aria-label="2D pixel-art portfolio world">
+  return <div className="world-scroll-track" ref={trackRef}><section className="game-stage" aria-label="2D pixel-art portfolio world">
     <canvas ref={canvasRef} className="pixel-world" aria-label="Server Forge pixel-art portfolio world. Scroll the page or click a landmark to explore."/>
     <nav className="world-destinations" aria-label="World landmarks">{worldDestinations.map(([label,path])=><button key={path} onClick={()=>onNavigate(path)}>{label}<ChevronRight size={12}/></button>)}</nav>
-    <div className="game-hud"><div className="hud-title">{worldName}</div><div className="hud-progress"><span>{progress}/5 LANDMARKS VISITED</span><i><b style={{width:`${progress*20}%`}}/></i></div></div>
+    <div className="game-hud"><div className="hud-title">{worldName}</div><div className="hud-progress"><span>JOURNEY {scrollProgress}%</span><i><b style={{width:`${scrollProgress}%`}}/></i><span>{progress}/5 LANDMARKS VISITED</span></div></div>
     <div className="dialogue-box" role="status" aria-live="polite"><div className="dialogue-avatar" aria-hidden="true">H</div><div><small>HARSIMRAT</small><p>{dialogue}</p></div><span>▼</span></div>
-  </section>;
+  </section></div>;
 }
 
 function Menu({open,setOpen,navigate}) {
