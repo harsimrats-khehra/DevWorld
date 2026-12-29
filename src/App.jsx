@@ -10,7 +10,7 @@ const pages = [
 function PixelWorld({ onNavigate }) {
   const canvasRef = useRef(null);
   const [dialogue, setDialogue] = useState('Welcome to World 1 — The Server Forge. Move around and explore.');
-  const [progress, setProgress] = useState(0);
+  const [progress, setProgress] = useState(0);\n  const [worldName, setWorldName] = useState('WORLD 1 · THE SERVER FORGE');
   const [mobileMove, setMobileMove] = useState(0);\n  const mobileMoveRef = useRef(0);\n  useEffect(() => { mobileMoveRef.current = mobileMove; }, [mobileMove]);
 
   useEffect(() => {
@@ -29,7 +29,7 @@ function PixelWorld({ onNavigate }) {
     ];
     const stars = Array.from({length:130},(_,i)=>({x:(i*173)%W,y:(i*83)%245,s:i%9===0?3:2,a:.35+(i%5)*.12}));
     const buildings = Array.from({length:26},(_,i)=>({x:i*42-5,w:28+(i%4)*8,h:65+(i*37)%145,shade:i%3}));
-    let raf=0, last=0, camera=0, near=-1, completed=new Set();
+    let raf=0, last=0, camera=0, near=-1, completed=new Set(), currentWorldName='WORLD 1 · THE SERVER FORGE';
 
     const rect=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));};
     const text=(value,x,y,size=10,color='#f1e8e5',align='left')=>{ctx.fillStyle=color;ctx.font=`bold ${size}px monospace`;ctx.textAlign=align;ctx.fillText(value,x,y);ctx.textAlign='left';};
@@ -54,7 +54,7 @@ function PixelWorld({ onNavigate }) {
       if(keys.has('ArrowRight')||keys.has('KeyD')) player.x+=3.1*dt;
       if(keys.has('ArrowLeft')||keys.has('KeyA')) player.x-=3.1*dt;
       if(mobileMoveRef.current) player.x+=mobileMoveRef.current*3.1*dt;
-      player.x=Math.max(48,Math.min(910,player.x));
+      player.x=Math.max(48,Math.min(910,player.x));\n      const nextWorldName=player.x>450?'WORLD 3 · INTERFACE CITY':'WORLD 1 · THE SERVER FORGE';\n      if(nextWorldName!==currentWorldName){currentWorldName=nextWorldName;setWorldName(nextWorldName);}
       if(player.jumping){player.vy+=.42*dt;player.y+=player.vy*dt;if(player.y>=0){player.y=0;player.vy=0;player.jumping=false;}}
       if(moving&&!player.resting) player.frame+=.18*dt;
       camera=Math.max(0,Math.min(230,player.x-320));
@@ -79,7 +79,7 @@ function PixelWorld({ onNavigate }) {
       drawHero(player.x-camera,307+player.y,player.frame,player.resting);
       // Interaction hint and controls.
       if(near>=0){rect(600,18,330,30,'#141011');text('PRESS E / ENTER TO INTERACT',615,37,11,'#f2e8e4');}
-      text('WORLD 1 · THE SERVER FORGE',76,28,13,'#eee5e4');
+      text(worldName,76,28,13,'#eee5e4');
       rect(76,40,245,26,'#171315');rect(82,46,231,14,'#050505');
       for(let i=0;i<5;i++){rect(93+i*43,50,11,7,i<completed.size?'#e5ad62':'#55494b');}
       rect(0,0,W,3,'#241b1d');
@@ -96,7 +96,7 @@ function PixelWorld({ onNavigate }) {
 
   return <section className="game-stage" aria-label="2D pixel-art portfolio game">
     <canvas ref={canvasRef} className="pixel-world" aria-label="Night city game world. Walk with A and D, jump with Space, interact with E."/>
-    <div className="game-hud"><div className="hud-title">WORLD 1 · THE SERVER FORGE</div><div className="hud-progress"><span>{progress}/5 SECTORS FOUND</span><i><b style={{width:`${progress*20}%`}}/></i></div></div>
+    <div className="game-hud"><div className="hud-title">{worldName}</div><div className="hud-progress"><span>{progress}/5 SECTORS FOUND</span><i><b style={{width:`${progress*20}%`}}/></i></div></div>
     <div className="dialogue-box"><div className="dialogue-avatar">H</div><div><small>HARSIMRAT</small><p>{dialogue}</p></div><span>▼</span></div>
     <div className="game-controls"><span>← → WALK</span><span>↑ JUMP</span><span>L LIE DOWN</span><span>E INTERACT</span></div>
     <div className="touch-controls"><button onPointerDown={()=>setMobileMove(-1)} onPointerUp={()=>setMobileMove(0)} onPointerLeave={()=>setMobileMove(0)}>◀</button><button onPointerDown={()=>setMobileMove(1)} onPointerUp={()=>setMobileMove(0)} onPointerLeave={()=>setMobileMove(0)}>▶</button><button onClick={()=>window.dispatchEvent(new KeyboardEvent('keydown',{code:'Space'}))}>JUMP</button><button onClick={()=>window.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyE'}))}>TALK</button></div>
