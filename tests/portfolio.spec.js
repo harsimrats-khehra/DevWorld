@@ -11,12 +11,14 @@ test('home renders the 2D pixel-art world and navigation', async ({page})=>{
   await expect(page.locator('.hud-progress')).toBeVisible();
   await expect(page.getByRole('button',{name:/MENU/i})).toBeVisible();
   await page.getByRole('button',{name:/MENU/i}).click();
-  await expect(page.getByRole('button',{name:'PROJECTS',exact:true})).toBeVisible();
+  await expect(page.getByRole('navigation',{name:'Main navigation'}).getByRole('button',{name:'PROJECTS',exact:true})).toBeVisible();
   await expect(page.getByRole('navigation',{name:'Main navigation'}).getByRole('button',{name:'OPEN SOURCE',exact:true})).toBeVisible();
-  await page.getByRole('button',{name:'PROJECTS',exact:true}).click();
+  await page.getByRole('navigation',{name:'Main navigation'}).getByRole('button',{name:'PROJECTS',exact:true}).click();
   await expect(page).toHaveURL(/\/projects$/);
   await expect(page.getByRole('heading',{name:'Projects'})).toBeVisible();
   await expect(page.getByText('Hydra-Git')).toBeVisible();
+  await expect(page.getByText('Clean & Earn')).toBeVisible();
+  await expect(page.getByText('DivyaDrishti')).toBeVisible();
 });
 test('pixel world landmarks navigate by click without movement controls',async({page})=>{
   await page.goto('/');
@@ -36,9 +38,11 @@ test('pixel world landmarks navigate by click without movement controls',async({
 test('open source page accurately shows the AIOD pull request status',async({page})=>{
   await page.goto('/opensource');
   await expect(page.getByRole('heading',{name:'Open Source'})).toBeVisible();
-  await expect(page.getByText('OPEN · NOT YET MERGED')).toBeVisible();
+  await expect(page.getByText('OPEN · AWAITING REVIEW')).toBeVisible();
   await expect(page.getByText(/25 targeted tests passed locally/)).toBeVisible();
-  await expect(page.getByRole('link',{name:/VIEW CONTRIBUTION/i})).toHaveAttribute('href',/pull\/782/);
+  await expect(page.getByRole('link',{name:/VIEW CONTRIBUTION/i}).first()).toHaveAttribute('href',/pull\/28236/);
+  await expect(page.getByText(/CLOSED · NOT MERGED/)).toBeVisible();
+  await expect(page.getByRole('link',{name:/VIEW CONTRIBUTION/i}).nth(1)).toHaveAttribute('href',/pull\/782/);
 });
 
 test('SIH internal-round selection is included in achievements',async({page})=>{
@@ -104,4 +108,13 @@ test('world landmarks are keyboard-accessible through a dedicated navigation',as
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\\/projects$/);
   await expect(page.getByRole('heading',{name:'Projects'})).toBeVisible();
+});
+
+
+test('scrolling travels through the Server Forge world',async({page})=>{
+  await page.goto('/');
+  const track=page.locator('.world-scroll-track');
+  await expect(track).toBeVisible();
+  await track.evaluate(el=>window.scrollTo(0,el.offsetTop+el.offsetHeight*0.55));
+  await expect(page.locator('.hud-progress')).toContainText(/JOURNEY (5[0-9]|[6-9][0-9])%/);
 });
