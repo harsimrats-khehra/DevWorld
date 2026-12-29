@@ -9,20 +9,15 @@ const pages = [
 
 function PixelWorld({ onNavigate }) {
   const canvasRef = useRef(null);
-  const [dialogue, setDialogue] = useState('Welcome to World 1 — The Server Forge. Move around and explore.');
+  const [dialogue, setDialogue] = useState('Welcome to DevWorld. Scroll to explore the portfolio or click a landmark.');
   const [progress, setProgress] = useState(0);
   const [worldName, setWorldName] = useState('WORLD 1 · THE SERVER FORGE');
-  const [mobileMove, setMobileMove] = useState(0);
-  const mobileMoveRef = useRef(0);
-  useEffect(() => { mobileMoveRef.current = mobileMove; }, [mobileMove]);
-
   useEffect(() => {
     const canvas = canvasRef.current;
     const ctx = canvas.getContext('2d');
     const W = 960, H = 430;
     canvas.width = W; canvas.height = H;
-    const keys = new Set();
-    const player = { x: 112, y: 0, vy: 0, jumping: false, resting: false, frame: 0 };
+    const player = { x: 112, y: 0, frame: 0 };
     const objects = [
       { x: 205, label: 'ABOUT', message: 'A little about the person behind the keyboard.', path: '/about', color: '#e4a34c' },
       { x: 385, label: 'PROJECTS', message: 'The things I have been building and experimenting with.', path: '/projects', color: '#8ab9db' },
@@ -53,17 +48,8 @@ function PixelWorld({ onNavigate }) {
     };
     const draw=(time)=>{
       const dt=Math.min((time-last)/16.67||1,2); last=time;
-      const moving=keys.has('ArrowRight')||keys.has('KeyD')||keys.has('ArrowLeft')||keys.has('KeyA')||mobileMoveRef.current!==0;
-      if(keys.has('ArrowRight')||keys.has('KeyD')) player.x+=3.1*dt;
-      if(keys.has('ArrowLeft')||keys.has('KeyA')) player.x-=3.1*dt;
-      if(mobileMoveRef.current) player.x+=mobileMoveRef.current*3.1*dt;
-      player.x=Math.max(48,Math.min(910,player.x));
-      const nextWorldName=player.x>450?'WORLD 2 · INTERFACE CITY':'WORLD 1 · THE SERVER FORGE';
-      if(nextWorldName!==currentWorldName){currentWorldName=nextWorldName;setWorldName(nextWorldName);}
-      if(player.jumping){player.vy+=.42*dt;player.y+=player.vy*dt;if(player.y>=0){player.y=0;player.vy=0;player.jumping=false;}}
-      if(moving&&!player.resting) player.frame+=.18*dt;
-      camera=Math.max(0,Math.min(230,player.x-320));
-      near=objects.findIndex(o=>Math.abs(o.x-player.x)<48);
+      camera=0;
+      near=-1;
       ctx.clearRect(0,0,W,H);
       rect(0,0,W,H,'#070707');
       stars.forEach(s=>{ctx.globalAlpha=s.a;rect(s.x,s.y,s.s,s.s,'#d8d0d1');});ctx.globalAlpha=1;
@@ -79,11 +65,10 @@ function PixelWorld({ onNavigate }) {
       for(let x=-((camera*1.2)%40);x<W;x+=40)rect(x,312,1,118,'#383033');
       for(let y=312;y<H;y+=22)rect(0,y,W,1,'#383033');
       // World markers.
-      objects.forEach((o,i)=>{const x=o.x-camera;if(x<-20||x>W+20)return;rect(x-14,273,28,28,'#171315');rect(x-11,276,22,22,o.color);rect(x-7,280,14,14,'#171315');text(String(i+1),x,291,10,o.color,'center');if(near===i){rect(x-54,245,108,19,'#e8e1df');text(o.label,x,258,9,'#171315','center');}});
-      // Character.
-      drawHero(player.x-camera,307+player.y,player.frame,player.resting);
-      // Interaction hint and controls.
-      if(near>=0){rect(600,18,330,30,'#141011');text('PRESS E / ENTER TO INTERACT',615,37,11,'#f2e8e4');}
+      objects.forEach((o,i)=>{const x=o.x-camera;if(x<-20||x>W+20)return;rect(x-14,273,28,28,'#171315');rect(x-11,276,22,22,o.color);rect(x-7,280,14,14,'#171315');text(String(i+1),x,291,10,o.color,'center');text(o.label,x,316,9,'#e8e1df','center');});
+      // The character is a visual guide; navigation stays scroll-and-click.
+      drawHero(player.x-camera,307,0,false);
+      text('CLICK A MARKER TO EXPLORE',W-76,28,10,'#f2e8e4','right');
       text(currentWorldName,76,28,13,'#eee5e4');
       rect(76,40,245,26,'#171315');rect(82,46,231,14,'#050505');
       for(let i=0;i<5;i++){rect(93+i*43,50,11,7,i<completed.size?'#e5ad62':'#55494b');}
@@ -91,20 +76,16 @@ function PixelWorld({ onNavigate }) {
       raf=requestAnimationFrame(draw);
     };
     const interact=()=>{if(near<0){setDialogue('Keep exploring. Walk towards a marker to discover a section.');return;}const o=objects[near];completed.add(near);setProgress(completed.size);setDialogue(o.message);onNavigate(o.path);};
-    const onKeyDown=(e)=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space'].includes(e.code))e.preventDefault();keys.add(e.code);if((e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW')&&!player.jumping){player.jumping=true;player.vy=-8;}if(e.code==='KeyL')player.resting=!player.resting;if(e.code==='KeyE'||e.code==='Enter')interact();};
-    const onKeyUp=(e)=>keys.delete(e.code);
     const onClick=(e)=>{const r=canvas.getBoundingClientRect();const x=(e.clientX-r.left)/r.width*W+camera;const o=objects.findIndex(v=>Math.abs(v.x-x)<45);if(o>=0){player.x=objects[o].x;near=o;interact();}};
-    window.addEventListener('keydown',onKeyDown);window.addEventListener('keyup',onKeyUp);canvas.addEventListener('click',onClick);
+    canvas.addEventListener('click',onClick);
     raf=requestAnimationFrame(draw);
-    return()=>{cancelAnimationFrame(raf);window.removeEventListener('keydown',onKeyDown);window.removeEventListener('keyup',onKeyUp);canvas.removeEventListener('click',onClick);};
+    return()=>{cancelAnimationFrame(raf);canvas.removeEventListener('click',onClick);};
   },[onNavigate]);
 
   return <section className="game-stage" aria-label="2D pixel-art portfolio game">
-    <canvas ref={canvasRef} className="pixel-world" aria-label="Night city game world. Walk with A and D, jump with Space, interact with E."/>
+    <canvas ref={canvasRef} className="pixel-world" aria-label="Night city portfolio world. Scroll the page or click a landmark to explore."/>
     <div className="game-hud"><div className="hud-title">{worldName}</div><div className="hud-progress"><span>{progress}/5 SECTORS FOUND</span><i><b style={{width:`${progress*20}%`}}/></i></div></div>
     <div className="dialogue-box"><div className="dialogue-avatar">H</div><div><small>HARSIMRAT</small><p>{dialogue}</p></div><span>▼</span></div>
-    <div className="game-controls"><span>← → WALK</span><span>↑ JUMP</span><span>L LIE DOWN</span><span>E INTERACT</span></div>
-    <div className="touch-controls"><button aria-label="Move left" onPointerDown={()=>setMobileMove(-1)} onPointerUp={()=>setMobileMove(0)} onPointerLeave={()=>setMobileMove(0)} onPointerCancel={()=>setMobileMove(0)}>◀</button><button aria-label="Move right" onPointerDown={()=>setMobileMove(1)} onPointerUp={()=>setMobileMove(0)} onPointerLeave={()=>setMobileMove(0)} onPointerCancel={()=>setMobileMove(0)}>▶</button><button aria-label="Jump" onClick={()=>window.dispatchEvent(new KeyboardEvent('keydown',{code:'Space'}))}>JUMP</button><button aria-label="Interact" onClick={()=>window.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyE'}))}>TALK</button></div>
   </section>;
 }
 
