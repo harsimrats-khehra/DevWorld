@@ -4,12 +4,8 @@ test('home renders the 2D pixel-art world and navigation', async ({page,isMobile
   await page.goto('/');
   await expect(page.getByRole('region',{name:'2D pixel-art portfolio game'})).toBeVisible();
   await expect(page.locator('canvas.pixel-world')).toBeVisible();
-  if(isMobile){
-    await expect(page.getByRole('button',{name:'Move left'})).toBeVisible();
-    await expect(page.getByRole('button',{name:'Move right'})).toBeVisible();
-    await expect(page.getByRole('button',{name:'Jump'})).toBeVisible();
-    await expect(page.getByRole('button',{name:'Interact'})).toBeVisible();
-  }
+  await expect(page.locator('.game-controls')).toHaveCount(0);
+  await expect(page.locator('.touch-controls')).toHaveCount(0);
   await expect(page.getByText('WORLD 1 · THE SERVER FORGE')).toBeVisible();
   await expect(page.getByRole('button',{name:/MENU/i})).toBeVisible();
   await page.getByRole('button',{name:/MENU/i}).click();
@@ -19,6 +15,20 @@ test('home renders the 2D pixel-art world and navigation', async ({page,isMobile
   await expect(page).toHaveURL(/\/projects$/);
   await expect(page.getByRole('heading',{name:'Projects'})).toBeVisible();
   await expect(page.getByText('Hydra-Git')).toBeVisible();
+});
+test('pixel world landmarks navigate by click without movement controls',async({page})=>{
+  await page.goto('/');
+  const canvas=page.locator('canvas.pixel-world');
+  await canvas.evaluate(el=>{
+    const r=el.getBoundingClientRect();
+    el.dispatchEvent(new MouseEvent('click',{
+      bubbles:true,
+      clientX:r.left+r.width*(205/960),
+      clientY:r.top+r.height*(286/430)
+    }));
+  });
+  await expect(page).toHaveURL(/\/about$/);
+  await expect(page.getByRole('heading',{name:'About Me'})).toBeVisible();
 });
 
 test('open source page accurately shows the AIOD pull request status',async({page})=>{
