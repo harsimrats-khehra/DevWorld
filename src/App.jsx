@@ -149,26 +149,67 @@ function PixelWorld({ onNavigate }) {
         const y=310+(x%3)*4;
         rect(x,y-5,2,5,'#52634a');rect(x-3,y-3,3,2,'#3d5742');rect(x+2,y-7,3,2,'#60704d');
       }
-      // Landmark portals: each destination has its own lit pixel-art gateway.
+      // Five distinct destinations, each built as a small landmark in the forge town.
       objects.forEach((o,i)=>{
         const x=o.x-camera;
         if(x<-70||x>W+70)return;
         const active=hovered===i;
-        const glow=active?'#f5e7c9':o.color;
-        rect(x-31,296,62,11,'#050505');
-        rect(x-25,244,7,53,'#171315');rect(x+18,244,7,53,'#171315');
-        rect(x-22,239,5,55,o.color);rect(x+17,239,5,55,o.color);
-        rect(x-17,235,34,8,'#171315');rect(x-13,231,26,5,glow);
-        rect(x-13,247,26,42,'#111012');
-        rect(x-9,251,18,34,'#282023');
-        rect(x-6,255,12,26,'#09090a');
-        rect(x-2,258,4,20,o.color);
-        rect(x-34,289,68,5,active?'#f2e5cf':'#6c5a5c');
-        rect(x-30,298,60,2,o.color);
-        rect(x-3,222,6,6,glow);rect(x-1,216,2,4,glow);
-        text(String(i+1),x,276,9,active?'#ffffff':o.color,'center');
+        const glow=active?'#fff0c8':o.color;
+        const stone='#343039', shade='#211d25', trim='#8b6048';
+        rect(x-34,296,68,8,'#08090c');
+        rect(x-30,292,60,3,active?'#f2e5cf':'#756365');
+        if(i===0){
+          // About: a welcoming guild house with a peaked roof and lit doorway.
+          rect(x-25,259,50,34,stone);rect(x-31,255,62,7,trim);
+          rect(x-28,250,56,5,'#b77a4c');rect(x-19,242,38,8,'#513b39');
+          rect(x-12,235,24,7,'#b77a4c');rect(x-5,229,10,6,trim);
+          rect(x-17,268,9,11,'#f4b96d');rect(x+8,268,9,11,'#f4b96d');
+          rect(x-5,274,10,19,'#17171c');rect(x-3,277,6,13,'#e59a54');
+          rect(x-2,246,4,7,'#ffe0a0');
+        } else if(i===1){
+          // Projects: a workshop bench, tool rack and active work lamp.
+          rect(x-29,267,58,26,stone);rect(x-34,261,68,7,trim);
+          rect(x-23,250,46,10,'#4b3d3b');rect(x-19,254,38,4,'#c28a55');
+          rect(x-24,276,5,17,shade);rect(x+19,276,5,17,shade);
+          rect(x-8,244,16,5,'#b77a4c');rect(x-3,231,6,13,'#d9a15d');
+          rect(x-1,226,2,5,'#ffe0a0');rect(x+12,248,8,12,'#8ab9db');
+          rect(x+14,251,4,6,'#d6efff');rect(x-20,281,40,3,'#d18a4e');
+        } else if(i===2){
+          // Open source: an archive tower with an open-book emblem.
+          rect(x-23,247,46,46,stone);rect(x-29,241,58,8,trim);
+          rect(x-19,235,38,6,'#b77a4c');rect(x-12,229,24,6,stone);
+          rect(x-4,222,8,7,'#b77a4c');
+          rect(x-15,257,30,23,'#17191f');
+          rect(x-13,260,12,17,'#d9c39a');rect(x+1,260,12,17,'#f0dfb7');
+          rect(x-1,260,2,17,'#74533f');
+          rect(x-4,283,8,10,'#9acb9a');
+          rect(x-25,252,5,5,'#9acb9a');rect(x+20,252,5,5,'#9acb9a');
+        } else if(i===3){
+          // Achievements: a stepped monument with a trophy at its summit.
+          rect(x-28,282,56,11,stone);rect(x-23,274,46,8,'#51424a');
+          rect(x-18,265,36,9,'#7c5b4b');rect(x-12,256,24,9,'#a77a4b');
+          rect(x-8,247,16,9,'#d8ae70');rect(x-4,239,8,8,'#f1c878');
+          rect(x-3,228,6,11,'#e8b85e');rect(x-12,230,9,5,'#e8b85e');
+          rect(x+3,230,9,5,'#e8b85e');rect(x-1,224,2,5,'#fff0a4');
+          rect(x-2,259,4,25,'#ffe0a0');
+        } else {
+          // Contact: a signal beacon with a glowing mast and message board.
+          rect(x-25,269,50,24,stone);rect(x-31,263,62,7,trim);
+          rect(x-20,276,40,13,'#17191f');rect(x-15,279,30,7,'#d88b80');
+          rect(x-3,235,6,28,'#b77a4c');rect(x-7,230,14,6,'#d88b80');
+          rect(x-2,218,4,12,'#f4c875');rect(x-13,222,8,4,'#f4c875');
+          rect(x+5,222,8,4,'#f4c875');rect(x-20,248,40,4,'#8c7771');
+          rect(x-15,253,30,5,'#d88b80');
+        }
+        // Shared stone plinth and hover illumination keep every landmark clickable.
+        rect(x-32,298,64,2,o.color);
+        rect(x-2,216,4,4,glow);
+        text(String(i+1),x,288,8,active?'#ffffff':o.color,'center');
         text(o.label,x,319,active?10:9,active?'#ffffff':'#e8e1df','center');
-        if(active){rect(x-37,224,74,2,glow);rect(x-37,224,2,7,glow);rect(x+35,224,2,7,glow);}
+        if(active){
+          rect(x-37,224,74,2,glow);rect(x-37,224,2,7,glow);rect(x+35,224,2,7,glow);
+          rect(x-35,301,70,2,glow);
+        }
       });
       // The character is a visual guide; navigation stays scroll-and-click.
       drawHero(player.x-camera,307,0,false);
@@ -202,7 +243,7 @@ function PixelWorld({ onNavigate }) {
   },[onNavigate]);
 
   return <section className="game-stage" aria-label="2D pixel-art portfolio world">
-    <canvas ref={canvasRef} className="pixel-world" aria-label="Night city portfolio world. Scroll the page or click a landmark to explore."/>
+    <canvas ref={canvasRef} className="pixel-world" aria-label="Server Forge pixel-art portfolio world. Scroll the page or click a landmark to explore."/>
     <div className="game-hud"><div className="hud-title">{worldName}</div><div className="hud-progress"><span>{progress}/5 LANDMARKS VISITED</span><i><b style={{width:`${progress*20}%`}}/></i></div></div>
     <div className="dialogue-box"><div className="dialogue-avatar">H</div><div><small>HARSIMRAT</small><p>{dialogue}</p></div><span>▼</span></div>
   </section>;
