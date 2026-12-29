@@ -4,7 +4,7 @@ import { profile, projects, skills, milestones, openSource, devLog } from './dat
 
 const pages = [
   ['ABOUT', '/about'], ['EXPERIENCE', '/career'], ['SKILLS', '/skills'], ['PROJECTS', '/projects'],
-  ['TROPHIES', '/achievements'], ['BOOKS', '/books'], ['DEV LOG', '/blog'], ['CONTACT', '/contact'],
+  ['OPEN SOURCE', '/opensource'], ['TROPHIES', '/achievements'], ['BOOKS', '/books'], ['DEV LOG', '/blog'], ['CONTACT', '/contact'],
 ];
 
 function PixelWorld({ onNavigate }) {
@@ -104,7 +104,7 @@ function PixelWorld({ onNavigate }) {
     <div className="game-hud"><div className="hud-title">{worldName}</div><div className="hud-progress"><span>{progress}/5 SECTORS FOUND</span><i><b style={{width:`${progress*20}%`}}/></i></div></div>
     <div className="dialogue-box"><div className="dialogue-avatar">H</div><div><small>HARSIMRAT</small><p>{dialogue}</p></div><span>▼</span></div>
     <div className="game-controls"><span>← → WALK</span><span>↑ JUMP</span><span>L LIE DOWN</span><span>E INTERACT</span></div>
-    <div className="touch-controls"><button onPointerDown={()=>setMobileMove(-1)} onPointerUp={()=>setMobileMove(0)} onPointerLeave={()=>setMobileMove(0)}>◀</button><button onPointerDown={()=>setMobileMove(1)} onPointerUp={()=>setMobileMove(0)} onPointerLeave={()=>setMobileMove(0)}>▶</button><button onClick={()=>window.dispatchEvent(new KeyboardEvent('keydown',{code:'Space'}))}>JUMP</button><button onClick={()=>window.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyE'}))}>TALK</button></div>
+    <div className="touch-controls"><button aria-label="Move left" onPointerDown={()=>setMobileMove(-1)} onPointerUp={()=>setMobileMove(0)} onPointerLeave={()=>setMobileMove(0)} onPointerCancel={()=>setMobileMove(0)}>◀</button><button aria-label="Move right" onPointerDown={()=>setMobileMove(1)} onPointerUp={()=>setMobileMove(0)} onPointerLeave={()=>setMobileMove(0)} onPointerCancel={()=>setMobileMove(0)}>▶</button><button aria-label="Jump" onClick={()=>window.dispatchEvent(new KeyboardEvent('keydown',{code:'Space'}))}>JUMP</button><button aria-label="Interact" onClick={()=>window.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyE'}))}>TALK</button></div>
   </section>;
 }
 
