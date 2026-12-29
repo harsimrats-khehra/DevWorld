@@ -7,7 +7,7 @@ test('home renders the 2D pixel-art world and navigation', async ({page,isMobile
   await expect(page.getByText('WORLD 1 · THE SERVER FORGE')).toBeVisible();
   await expect(page.getByRole('button',{name:/MENU/i})).toBeVisible();
   await page.getByRole('button',{name:/MENU/i}).click();
-  await expect(page.getByRole('button',{name:'PROJECTS'})).toBeVisible();
+  await expect(page.getByRole('button',{name:'PROJECTS',exact:true})).toBeVisible();
   await page.getByRole('button',{name:'PROJECTS'}).click();
   await expect(page).toHaveURL(/\/projects$/);
   await expect(page.getByRole('heading',{name:'Projects'})).toBeVisible();
