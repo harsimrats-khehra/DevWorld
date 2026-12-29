@@ -34,3 +34,21 @@
 .library-note{color:#b6a8a9;font-size:19px;margin-top:20px}
 @media(max-width:850px){.skill-branches,.library-grid{grid-template-columns:1fr}}
 @media(max-width:600px){.skill-tree-heading{align-items:flex-start;flex-direction:column;font-size:7px}.library-card{grid-template-columns:90px 1fr;gap:12px}.library-cover{min-height:145px}.skill-branch .skill-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Keep the pixel-art world proportional on narrow screens. */
+@media(max-width:600px){
+  .pixel-world{
+    position:absolute;
+    top:50%;
+    left:0;
+    width:100%;
+    height:auto;
+    aspect-ratio:960/430;
+    transform:translateY(-50%);
+  }
+  .game-hud{z-index:1}
+  .dialogue-box{z-index:2;max-height:112px;overflow:auto;align-items:flex-start}
+  .dialogue-box p{line-height:1.15;overflow-wrap:anywhere}
+  .dialogue-box>span{align-self:center;flex:none}
+}
