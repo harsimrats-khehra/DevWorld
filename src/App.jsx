@@ -55,7 +55,7 @@ function PixelWorld({ onNavigate }) {
       sky.addColorStop(0,'#08090e');sky.addColorStop(.52,'#171018');sky.addColorStop(1,'#08090b');
       rect(0,0,W,H,'#08090e');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
       const haze=ctx.createRadialGradient(525,205,12,525,205,260);
-      haze.addColorStop(0,'rgba(111, thirty, 49, 0.22)'.replace('thirty','30'));
+      haze.addColorStop(0,'rgba(111,30,49,0.22)');
       haze.addColorStop(1,'rgba(111,30,49,0)');
       ctx.fillStyle=haze;ctx.fillRect(280,0,500,310);
       stars.forEach((s,i)=>{ctx.globalAlpha=s.a;rect(s.x,s.y,s.s,s.s,i%7===0?'#e7b8a5':'#d8d0d1');});ctx.globalAlpha=1;
