@@ -40,7 +40,7 @@ test('Career Mode is reachable from the portfolio menu',async({page})=>{
   await page.goto('/');
   await page.getByRole('button',{name:/MENU/i}).click();
   await page.getByRole('button',{name:'CAREER MODE'}).click();
-  await expect(page).toHaveURL(/\\/career$/);
+  await expect(page).toHaveURL(/\/career$/);
   await expect(page.getByRole('heading',{name:'Career Mode'})).toBeVisible();
   await expect(page.getByText(/IKGPTU/)).toBeVisible();
 });
