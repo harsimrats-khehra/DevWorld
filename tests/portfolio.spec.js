@@ -4,6 +4,12 @@ test('home renders the 2D pixel-art world and navigation', async ({page,isMobile
   await page.goto('/');
   await expect(page.getByRole('region',{name:'2D pixel-art portfolio game'})).toBeVisible();
   await expect(page.locator('canvas.pixel-world')).toBeVisible();
+  if(isMobile){
+    await expect(page.getByRole('button',{name:'Move left'})).toBeVisible();
+    await expect(page.getByRole('button',{name:'Move right'})).toBeVisible();
+    await expect(page.getByRole('button',{name:'Jump'})).toBeVisible();
+    await expect(page.getByRole('button',{name:'Interact'})).toBeVisible();
+  }
   await expect(page.getByText('WORLD 1 · THE SERVER FORGE')).toBeVisible();
   await expect(page.getByRole('button',{name:/MENU/i})).toBeVisible();
   await page.getByRole('button',{name:/MENU/i}).click();
