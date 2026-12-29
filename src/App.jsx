@@ -11,7 +11,7 @@ function PixelWorld({ onNavigate }) {
   const canvasRef = useRef(null);
   const [dialogue, setDialogue] = useState('Welcome to DevWorld. Scroll to explore the portfolio or click a landmark.');
   const [progress, setProgress] = useState(0);
-  const [worldName, setWorldName] = useState('WORLD 1 · THE SERVER FORGE');
+  const worldName = 'WORLD 1 · THE SERVER FORGE';
   useEffect(() => {
     const canvas = canvasRef.current;
     const ctx = canvas.getContext('2d');
@@ -27,7 +27,7 @@ function PixelWorld({ onNavigate }) {
     ];
     const stars = Array.from({length:130},(_,i)=>({x:(i*173)%W,y:(i*83)%245,s:i%9===0?3:2,a:.35+(i%5)*.12}));
     const buildings = Array.from({length:26},(_,i)=>({x:i*42-5,w:28+(i%4)*8,h:65+(i*37)%145,shade:i%3}));
-    let raf=0, last=0, camera=0, near=-1, completed=new Set(), currentWorldName='WORLD 1 · THE SERVER FORGE';
+    let raf=0, camera=0, near=-1, completed=new Set();
 
     const rect=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));};
     const text=(value,x,y,size=10,color='#f1e8e5',align='left')=>{ctx.fillStyle=color;ctx.font=`bold ${size}px monospace`;ctx.textAlign=align;ctx.fillText(value,x,y);ctx.textAlign='left';};
@@ -46,8 +46,7 @@ function PixelWorld({ onNavigate }) {
       }
       ctx.restore();
     };
-    const draw=(time)=>{
-      const dt=Math.min((time-last)/16.67||1,2); last=time;
+    const draw=()=>{
       camera=0;
       near=-1;
       ctx.clearRect(0,0,W,H);
@@ -69,22 +68,22 @@ function PixelWorld({ onNavigate }) {
       // The character is a visual guide; navigation stays scroll-and-click.
       drawHero(player.x-camera,307,0,false);
       text('CLICK A MARKER TO EXPLORE',W-76,28,10,'#f2e8e4','right');
-      text(currentWorldName,76,28,13,'#eee5e4');
+      text(worldName,76,28,13,'#eee5e4');
       rect(76,40,245,26,'#171315');rect(82,46,231,14,'#050505');
       for(let i=0;i<5;i++){rect(93+i*43,50,11,7,i<completed.size?'#e5ad62':'#55494b');}
       rect(0,0,W,3,'#241b1d');
       raf=requestAnimationFrame(draw);
     };
-    const interact=()=>{if(near<0){setDialogue('Keep exploring. Walk towards a marker to discover a section.');return;}const o=objects[near];completed.add(near);setProgress(completed.size);setDialogue(o.message);onNavigate(o.path);};
-    const onClick=(e)=>{const r=canvas.getBoundingClientRect();const x=(e.clientX-r.left)/r.width*W+camera;const o=objects.findIndex(v=>Math.abs(v.x-x)<45);if(o>=0){player.x=objects[o].x;near=o;interact();}};
+    const interact=()=>{if(near<0){setDialogue('Click a landmark to explore that section.');return;}const o=objects[near];completed.add(near);setProgress(completed.size);setDialogue(o.message);onNavigate(o.path);};
+    const onClick=(e)=>{const r=canvas.getBoundingClientRect();const x=(e.clientX-r.left)/r.width*W+camera;const o=objects.findIndex(v=>Math.abs(v.x-x)<45);if(o>=0){near=o;interact();}};
     canvas.addEventListener('click',onClick);
     raf=requestAnimationFrame(draw);
     return()=>{cancelAnimationFrame(raf);canvas.removeEventListener('click',onClick);};
   },[onNavigate]);
 
-  return <section className="game-stage" aria-label="2D pixel-art portfolio game">
+  return <section className="game-stage" aria-label="2D pixel-art portfolio world">
     <canvas ref={canvasRef} className="pixel-world" aria-label="Night city portfolio world. Scroll the page or click a landmark to explore."/>
-    <div className="game-hud"><div className="hud-title">{worldName}</div><div className="hud-progress"><span>{progress}/5 SECTORS FOUND</span><i><b style={{width:`${progress*20}%`}}/></i></div></div>
+    <div className="game-hud"><div className="hud-title">{worldName}</div><div className="hud-progress"><span>{progress}/5 LANDMARKS VISITED</span><i><b style={{width:`${progress*20}%`}}/></i></div></div>
     <div className="dialogue-box"><div className="dialogue-avatar">H</div><div><small>HARSIMRAT</small><p>{dialogue}</p></div><span>▼</span></div>
   </section>;
 }
