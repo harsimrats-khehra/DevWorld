@@ -57,7 +57,7 @@ test('Skills and Books sections are reachable from navigation',async({page})=>{
   await page.goto('/');
   await page.getByRole('button',{name:/MENU/i}).click();
   await page.getByRole('button',{name:'SKILLS'}).click();
-  await expect(page).toHaveURL(/\\/skills$/);
+  await expect(page).toHaveURL(/\/skills$/);
   await expect(page.getByRole('heading',{name:'Skill Tree'})).toBeVisible();
   await page.goto('/books');
   await expect(page.getByRole('heading',{name:'Learning Shelf'})).toBeVisible();
