@@ -50,43 +50,78 @@ function PixelWorld({ onNavigate }) {
       camera=0;
       near=-1;
       ctx.clearRect(0,0,W,H);
-      // Deep midnight gradient with a restrained crimson horizon.
+      // The Server Forge: a storybook RPG environment with warm industrial light.
       const sky=ctx.createLinearGradient(0,0,0,H);
-      sky.addColorStop(0,'#08090e');sky.addColorStop(.52,'#171018');sky.addColorStop(1,'#08090b');
-      rect(0,0,W,H,'#08090e');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
-      const haze=ctx.createRadialGradient(525,205,12,525,205,260);
-      haze.addColorStop(0,'rgba(111,30,49,0.22)');
-      haze.addColorStop(1,'rgba(111,30,49,0)');
-      ctx.fillStyle=haze;ctx.fillRect(280,0,500,310);
-      stars.forEach((s,i)=>{ctx.globalAlpha=s.a;rect(s.x,s.y,s.s,s.s,i%7===0?'#e7b8a5':'#d8d0d1');});ctx.globalAlpha=1;
-      // Distant mountain silhouettes establish depth behind the skyline.
-      ctx.fillStyle='#130f17';ctx.beginPath();ctx.moveTo(0,263);
-      for(let x=0;x<=W;x+=80)ctx.lineTo(x,218+((x*7)%37));
-      ctx.lineTo(W,307);ctx.lineTo(0,307);ctx.closePath();ctx.fill();
-      // Moon halo and crescent.
-      const moonGlow=ctx.createRadialGradient(826,60,4,826,60,92);
-      moonGlow.addColorStop(0,'rgba(190,177,174,.20)');moonGlow.addColorStop(1,'rgba(190,177,174,0)');
-      ctx.fillStyle=moonGlow;ctx.fillRect(730,0,190,160);
-      ctx.beginPath();ctx.arc(826,60,33,0,Math.PI*2);ctx.fillStyle='#a7a0a2';ctx.fill();
-      ctx.beginPath();ctx.arc(842,48,30,0,Math.PI*2);ctx.fillStyle='#111018';ctx.fill();
-      // Layered distant red haze and atmospheric city silhouettes.
-      rect(0,225,W,82,'#180e10');
-      for(let i=0;i<90;i++){const x=470+(i*19)%95,y=150+(i*31)%110;rect(x,y,2,2,'#39202a');}
-      for(let i=0;i<32;i++){
-        const x=i*34-8,base=286-(i%4)*7,h=24+(i*29)%54,w=20+(i%3)*7;
-        rect(x,base-h,w,h,i%2?'#19151d':'#211722');
-        if(i%4===0)rect(x+Math.floor(w/2),base-h-7,3,7,'#38202a');
+      sky.addColorStop(0,'#17283b');sky.addColorStop(.48,'#344454');sky.addColorStop(.76,'#7b5144');sky.addColorStop(1,'#241b22');
+      ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+      // Broad dusk glow behind the forge.
+      const forgeGlow=ctx.createRadialGradient(490,238,10,490,238,330);
+      forgeGlow.addColorStop(0,'rgba(246,137,67,.30)');forgeGlow.addColorStop(1,'rgba(246,137,67,0)');
+      ctx.fillStyle=forgeGlow;ctx.fillRect(140,30,700,300);
+      // Pixel clouds and distant mountain ridges.
+      for(let i=0;i<8;i++){
+        const x=(i*137+34)%W,y=65+(i*31)%90,w=46+(i%3)*18;
+        rect(x,y,w,5,'#35404b');rect(x+8,y-5,w-16,5,'#35404b');
+        rect(x+13,y+5,w-25,3,'#46505a');
       }
-      // Near skyline: individually lit windows add scale and atmosphere.
-      buildings.forEach((b,i)=>{
-        const x=b.x-camera*.22;if(x+b.w<0||x>W)return;
-        const c=['#211b1e','#292326','#181719'][b.shade];
-        rect(x,307-b.h,b.w,b.h,c);rect(x,307-b.h,b.w,3,'#554448');
-        for(let yy=318-b.h;yy<300;yy+=18)for(let xx=x+7;xx<x+b.w-4;xx+=14){
-          if((Math.floor(xx+yy+i)%3)!==0)rect(xx,yy,4,5,'#5c5152');
-          if((Math.floor(xx*3+yy+i)%11)===0)rect(xx,yy,4,5,'#9a6653');
+      ctx.fillStyle='#27313a';ctx.beginPath();ctx.moveTo(0,265);
+      for(let x=0;x<=W;x+=64)ctx.lineTo(x,205+((x*13)%48));
+      ctx.lineTo(W,310);ctx.lineTo(0,310);ctx.closePath();ctx.fill();
+      ctx.fillStyle='#34404a';ctx.beginPath();ctx.moveTo(0,280);
+      for(let x=0;x<=W;x+=96)ctx.lineTo(x,235+((x*5)%35));
+      ctx.lineTo(W,310);ctx.lineTo(0,310);ctx.closePath();ctx.fill();
+      // Distant industrial stacks and their drifting smoke.
+      for(let i=0;i<5;i++){
+        const x=70+i*190,h=42+(i%3)*19;
+        rect(x,286-h,18,h,'#34343a');rect(x-4,286-h,26,6,'#59606a');
+        rect(x+5,286-h-9,8,9,'#8b5a45');
+        for(let p=0;p<3;p++){
+          const sx=x+4+(p*13),sy=286-h-28-p*9;
+          rect(sx,sy,10+p*3,4,'#56606a');rect(sx+5,sy-4,8,4,'#46515c');
         }
-      });
+      }
+      // The central Server Forge: stone keep, copper roof, furnace windows.
+      rect(355,148,250,151,'#282b32');rect(369,132,222,17,'#42414a');
+      rect(385,112,190,22,'#5b4540');rect(397,101,166,11,'#a56a43');
+      rect(414,83,132,18,'#3d3436');rect(431,67,98,16,'#b47a4c');
+      rect(446,49,68,18,'#34343c');rect(463,32,34,17,'#b47a4c');
+      // Roof ridges and crenellations.
+      for(let x=378;x<584;x+=28){rect(x,143,10,8,'#8a5b45');rect(x+3,136,4,7,'#b77b4c');}
+      rect(347,164,266,8,'#9a6747');rect(360,173,240,4,'#d18a4e');
+      // Furnace core and glowing vents.
+      rect(425,178,110,121,'#171c23');rect(435,188,90,111,'#4c302b');
+      rect(446,199,68,100,'#17191e');rect(455,213,50,86,'#d16c3e');
+      rect(463,222,34,77,'#f1a04d');rect(470,234,20,65,'#ffd078');
+      rect(477,246,6,53,'#fff0a4');
+      for(let y=188;y<294;y+=18){rect(425,y,10,5,'#c27b4b');rect(525,y,10,5,'#c27b4b');}
+      // Side towers, vents and copper pipework.
+      rect(323,190,36,109,'#34343b');rect(316,180,50,12,'#9b6547');
+      rect(601,184,39,115,'#34343b');rect(594,174,53,12,'#9b6547');
+      rect(333,206,17,4,'#e29a58');rect(611,202,18,4,'#e29a58');
+      rect(300,220,18,7,'#a56b49');rect(293,227,7,44,'#a56b49');rect(293,265,37,7,'#a56b49');
+      rect(640,215,18,7,'#a56b49');rect(651,222,7,48,'#a56b49');rect(622,263,36,7,'#a56b49');
+      // Chimney glow and forge insignia.
+      rect(472,22,16,9,'#e6a05d');rect(477,12,6,10,'#ffd07a');
+      rect(475,155,10,10,'#f5c26b');rect(479,151,2,18,'#fff0a4');
+      // Nearby workshops, awnings and stacked materials.
+      rect(92,239,112,60,'#34343b');rect(84,230,128,12,'#7d5141');
+      rect(105,251,28,48,'#171b22');rect(145,254,42,7,'#a76d48');
+      rect(742,231,124,68,'#34343b');rect(730,221,148,12,'#7d5141');
+      rect(763,248,35,51,'#171b22');rect(811,250,40,7,'#a76d48');
+      // Warm workshop windows and lanterns.
+      for(const x of [111,157,762,824]){
+        rect(x,264,13,18,'#d7834c');rect(x+3,267,7,12,'#ffd083');
+        rect(x-2,261,17,3,'#4d4140');
+      }
+      for(const x of [278,681]){
+        rect(x,215,5,21,'#4b3834');rect(x-5,211,15,5,'#b5794b');
+        rect(x-3,220,11,12,'#f0a85e');rect(x,222,5,7,'#ffe0a0');
+      }
+      // A few drifting embers give the forge a living focal point.
+      for(let i=0;i<24;i++){
+        const x=390+(i*47)%180,y=164+(i*29)%125;
+        rect(x,y,2,2,i%3===0?'#ffe29a':'#e58b4e');
+      }
       // Ground plane, curb and worn stone paving.
       rect(0,307,W,123,'#09090a');rect(0,307,W,5,'#776b6b');
       rect(0,312,W,3,'#282124');rect(0,315,W,2,'#171416');
