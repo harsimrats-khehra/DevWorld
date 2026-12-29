@@ -26,7 +26,7 @@ export const skills = [
 ];
 
 export const milestones = [
-  {title:'Selected in the Smart India Hackathon internal round',detail:'Selected through the internal round of Smart India Hackathon. (Project details can be added when the exact submission title is confirmed.)'},
+  {title:'Selected in the Smart India Hackathon internal round',detail:'Selected through the internal round of Smart India Hackathon.'},
   {title:'Started contributing to open source',detail:'Submitted a focused validation fix and regression tests to the AI-on-Demand REST API project; the pull request is currently open and awaiting maintainer review.'},
   {title:'Built and published independent projects',detail:'Made projects public across AI, developer tooling, cybersecurity and web application development.'},
   {title:'Started the computer science journey',detail:'B.Tech in Computer Science & Engineering at IKGPTU, building foundations in Java and backend engineering.'},
@@ -37,9 +37,9 @@ export const openSource = [
 ];
 
 export const devLog = [
-  {date:'NOW',title:'Rebuilding DevWorld from the reference',detail:'Replacing the previous 3D island with a 2D pixel-art side-scrolling experience and matching portfolio pages.'},
-  {date:'OPEN SOURCE',title:'AIOD REST API contribution',detail:'Submitted a Zenodo identifier validation fix with regression tests; the pull request is open for maintainer review.'},
-  {date:'PROJECT',title:'Hydra-Git',detail:'Exploring safe, isolated Git worktree workflows and local AI-assisted code validation.'},
-  {date:'PROJECT',title:'Crop AI',detail:'Built a two-stage EfficientNetB0 pipeline for crop classification and Guava quality grading.'},
-  {date:'LEARNING',title:'Java backend foundations',detail:'Deepening Java fundamentals, multithreading and the path toward Spring Boot.'},
+  {date:'NOW',category:'PROJECTS',title:'Rebuilding DevWorld from the reference',detail:'Replacing the previous 3D island with a 2D pixel-art side-scrolling experience and matching portfolio pages.'},
+  {date:'OPEN SOURCE',category:'OPEN SOURCE',title:'AIOD REST API contribution',detail:'Submitted a Zenodo identifier validation fix with regression tests; the pull request is open for maintainer review.'},
+  {date:'PROJECT',category:'PROJECTS',title:'Hydra-Git',detail:'Exploring safe, isolated Git worktree workflows and local AI-assisted code validation.'},
+  {date:'PROJECT',category:'PROJECTS',title:'Crop AI',detail:'Built a two-stage EfficientNetB0 pipeline for crop classification and Guava quality grading.'},
+  {date:'LEARNING',category:'LEARNING',title:'Java backend foundations',detail:'Deepening Java fundamentals, multithreading and the path toward Spring Boot.'},
 ];
