@@ -2,7 +2,7 @@ export const profile = {
   name: 'Harsimrat Singh Khehra',
   role: 'B.Tech CSE Student · Aspiring Java Backend Developer',
   education: 'B.Tech Computer Science & Engineering · IKGPTU',
-  location: 'Punjab, India',
+  location: 'India',
   intro: 'I am a Computer Science undergraduate at IKGPTU who enjoys turning ideas into working software. I am strengthening my Java and backend engineering foundations while building projects across AI, web development, Android security and developer tooling.',
   github: 'https://github.com/harsimrats-khehra',
   email: 'khehraharsimrat@gmail.com',
