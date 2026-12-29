@@ -10,8 +10,11 @@ const pages = [
 function PixelWorld({ onNavigate }) {
   const canvasRef = useRef(null);
   const [dialogue, setDialogue] = useState('Welcome to World 1 — The Server Forge. Move around and explore.');
-  const [progress, setProgress] = useState(0);\n  const [worldName, setWorldName] = useState('WORLD 1 · THE SERVER FORGE');
-  const [mobileMove, setMobileMove] = useState(0);\n  const mobileMoveRef = useRef(0);\n  useEffect(() => { mobileMoveRef.current = mobileMove; }, [mobileMove]);
+  const [progress, setProgress] = useState(0);
+  const [worldName, setWorldName] = useState('WORLD 1 · THE SERVER FORGE');
+  const [mobileMove, setMobileMove] = useState(0);
+  const mobileMoveRef = useRef(0);
+  useEffect(() => { mobileMoveRef.current = mobileMove; }, [mobileMove]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -54,7 +57,9 @@ function PixelWorld({ onNavigate }) {
       if(keys.has('ArrowRight')||keys.has('KeyD')) player.x+=3.1*dt;
       if(keys.has('ArrowLeft')||keys.has('KeyA')) player.x-=3.1*dt;
       if(mobileMoveRef.current) player.x+=mobileMoveRef.current*3.1*dt;
-      player.x=Math.max(48,Math.min(910,player.x));\n      const nextWorldName=player.x>450?'WORLD 3 · INTERFACE CITY':'WORLD 1 · THE SERVER FORGE';\n      if(nextWorldName!==currentWorldName){currentWorldName=nextWorldName;setWorldName(nextWorldName);}
+      player.x=Math.max(48,Math.min(910,player.x));
+      const nextWorldName=player.x>450?'WORLD 3 · INTERFACE CITY':'WORLD 1 · THE SERVER FORGE';
+      if(nextWorldName!==currentWorldName){currentWorldName=nextWorldName;setWorldName(nextWorldName);}
       if(player.jumping){player.vy+=.42*dt;player.y+=player.vy*dt;if(player.y>=0){player.y=0;player.vy=0;player.jumping=false;}}
       if(moving&&!player.resting) player.frame+=.18*dt;
       camera=Math.max(0,Math.min(230,player.x-320));
