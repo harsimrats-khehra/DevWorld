@@ -27,7 +27,7 @@ function PixelWorld({ onNavigate }) {
     ];
     const stars = Array.from({length:130},(_,i)=>({x:(i*173)%W,y:(i*83)%245,s:i%9===0?3:2,a:.35+(i%5)*.12}));
     const buildings = Array.from({length:26},(_,i)=>({x:i*42-5,w:28+(i%4)*8,h:65+(i*37)%145,shade:i%3}));
-    let raf=0, camera=0, near=-1, completed=new Set();
+    let raf=0, camera=0, near=-1, hovered=-1, completed=new Set();
 
     const rect=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));};
     const text=(value,x,y,size=10,color='#f1e8e5',align='left')=>{ctx.fillStyle=color;ctx.font=`bold ${size}px monospace`;ctx.textAlign=align;ctx.fillText(value,x,y);ctx.textAlign='left';};
@@ -63,8 +63,27 @@ function PixelWorld({ onNavigate }) {
       rect(0,307,W,123,'#09090a');rect(0,307,W,5,'#776b6b');
       for(let x=-((camera*1.2)%40);x<W;x+=40)rect(x,312,1,118,'#383033');
       for(let y=312;y<H;y+=22)rect(0,y,W,1,'#383033');
-      // World markers.
-      objects.forEach((o,i)=>{const x=o.x-camera;if(x<-20||x>W+20)return;rect(x-14,273,28,28,'#171315');rect(x-11,276,22,22,o.color);rect(x-7,280,14,14,'#171315');text(String(i+1),x,291,10,o.color,'center');text(o.label,x,316,9,'#e8e1df','center');});
+      // Landmark portals: each destination has its own lit pixel-art gateway.
+      objects.forEach((o,i)=>{
+        const x=o.x-camera;
+        if(x<-70||x>W+70)return;
+        const active=hovered===i;
+        const glow=active?'#f5e7c9':o.color;
+        rect(x-31,296,62,11,'#050505');
+        rect(x-25,244,7,53,'#171315');rect(x+18,244,7,53,'#171315');
+        rect(x-22,239,5,55,o.color);rect(x+17,239,5,55,o.color);
+        rect(x-17,235,34,8,'#171315');rect(x-13,231,26,5,glow);
+        rect(x-13,247,26,42,'#111012');
+        rect(x-9,251,18,34,'#282023');
+        rect(x-6,255,12,26,'#09090a');
+        rect(x-2,258,4,20,o.color);
+        rect(x-34,289,68,5,active?'#f2e5cf':'#6c5a5c');
+        rect(x-30,298,60,2,o.color);
+        rect(x-3,222,6,6,glow);rect(x-1,216,2,4,glow);
+        text(String(i+1),x,276,9,active?'#ffffff':o.color,'center');
+        text(o.label,x,319,active?10:9,active?'#ffffff':'#e8e1df','center');
+        if(active){rect(x-37,224,74,2,glow);rect(x-37,224,2,7,glow);rect(x+35,224,2,7,glow);}
+      });
       // The character is a visual guide; navigation stays scroll-and-click.
       drawHero(player.x-camera,307,0,false);
       text('CLICK A MARKER TO EXPLORE',W-76,28,10,'#f2e8e4','right');
@@ -75,10 +94,25 @@ function PixelWorld({ onNavigate }) {
       raf=requestAnimationFrame(draw);
     };
     const interact=()=>{if(near<0){setDialogue('Click a landmark to explore that section.');return;}const o=objects[near];completed.add(near);setProgress(completed.size);setDialogue(o.message);onNavigate(o.path);};
-    const onClick=(e)=>{const r=canvas.getBoundingClientRect();const x=(e.clientX-r.left)/r.width*W+camera;const o=objects.findIndex(v=>Math.abs(v.x-x)<45);if(o>=0){near=o;interact();}};
+    const markerAt=(e)=>{
+      const r=canvas.getBoundingClientRect();
+      const x=(e.clientX-r.left)/r.width*W+camera;
+      const y=(e.clientY-r.top)/r.height*H;
+      return y>=214&&y<=330?objects.findIndex(v=>Math.abs(v.x-x)<39):-1;
+    };
+    const onMove=(e)=>{hovered=markerAt(e);canvas.style.cursor=hovered>=0?'pointer':'default';};
+    const onLeave=()=>{hovered=-1;canvas.style.cursor='default';};
+    const onClick=(e)=>{const o=markerAt(e);if(o>=0){near=o;interact();}};
+    canvas.addEventListener('mousemove',onMove);
+    canvas.addEventListener('mouseleave',onLeave);
     canvas.addEventListener('click',onClick);
     raf=requestAnimationFrame(draw);
-    return()=>{cancelAnimationFrame(raf);canvas.removeEventListener('click',onClick);};
+    return()=>{
+      cancelAnimationFrame(raf);
+      canvas.removeEventListener('mousemove',onMove);
+      canvas.removeEventListener('mouseleave',onLeave);
+      canvas.removeEventListener('click',onClick);
+    };
   },[onNavigate]);
 
   return <section className="game-stage" aria-label="2D pixel-art portfolio world">
