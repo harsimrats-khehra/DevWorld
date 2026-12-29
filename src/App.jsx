@@ -87,10 +87,33 @@ function PixelWorld({ onNavigate }) {
           if((Math.floor(xx*3+yy+i)%11)===0)rect(xx,yy,4,5,'#9a6653');
         }
       });
-      // Ground and repeating tile grid.
+      // Ground plane, curb and worn stone paving.
       rect(0,307,W,123,'#09090a');rect(0,307,W,5,'#776b6b');
-      for(let x=-((camera*1.2)%40);x<W;x+=40)rect(x,312,1,118,'#383033');
-      for(let y=312;y<H;y+=22)rect(0,y,W,1,'#383033');
+      rect(0,312,W,3,'#282124');rect(0,315,W,2,'#171416');
+      for(let y=320;y<H;y+=22){
+        rect(0,y,W,1,'#30282b');
+        const offset=((Math.floor(y/22)%2)*20);
+        for(let x=offset;x<W;x+=40)rect(x,y+1,1,20,'#211c1f');
+      }
+      // Worn pavement seams, drainage grates and rain-darkened puddles.
+      for(let i=0;i<18;i++){
+        const x=(i*67+19)%W,y=326+(i*23)%91;
+        rect(x,y,8+(i%3)*4,1,'#403437');
+        rect(x+3,y+2,2,1,'#171315');
+      }
+      for(const x of [72,468,824]){
+        rect(x,333,31,5,'#171416');rect(x+2,334,27,1,'#625054');
+        for(let k=0;k<6;k++)rect(x+4+k*4,335,1,2,'#09090a');
+      }
+      for(const p of [{x:150,y:380,w:54},{x:622,y:407,w:72},{x:886,y:355,w:35}]){
+        rect(p.x,p.y,p.w,2,'#17191f');rect(p.x+5,p.y+3,p.w-12,1,'#34313a');
+        rect(p.x+Math.floor(p.w*.65),p.y+1,7,1,'#5a343b');
+      }
+      // Sparse weeds growing through cracks soften the hard city geometry.
+      for(const x of [34,286,530,704,932]){
+        const y=310+(x%3)*4;
+        rect(x,y-5,2,5,'#52634a');rect(x-3,y-3,3,2,'#3d5742');rect(x+2,y-7,3,2,'#60704d');
+      }
       // Landmark portals: each destination has its own lit pixel-art gateway.
       objects.forEach((o,i)=>{
         const x=o.x-camera;
