@@ -1,224 +1,157 @@
-import { Component, Suspense, lazy, useEffect, useRef, useState } from 'react';
-import {
-  ArrowDown, ArrowUp, ArrowUpRight, BookOpen, Github, GraduationCap,
-  Info, Joystick, Linkedin, Mail, Map, Menu, MousePointer2, Rocket,
-  ShieldCheck, Sparkles, Trophy, X, ScrollText, Compass,
-} from 'lucide-react';
-const GameCanvas = lazy(() => import('./world/GameCanvas.jsx'));
-import { profile, projects, skills, milestones, experience, devLog, learningTracks } from './data/portfolio.js';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ArrowLeft, ArrowUpRight, Github, Linkedin, Mail, Menu, X, ChevronRight, Gamepad2, ExternalLink } from 'lucide-react';
+import { profile, projects, skills, milestones, openSource, devLog } from './data/portfolio.js';
 
-const sections = ['ABOUT', 'EXPERIENCE', 'SKILLS', 'PROJECTS', 'TROPHIES', 'BOOKS', 'DEV LOG', 'CONTACT'];
+const pages = [
+  ['ABOUT', '/about'], ['PROJECTS', '/projects'], ['OPEN SOURCE', '/opensource'],
+  ['ACHIEVEMENTS', '/achievements'], ['DEV LOG', '/blog'], ['CONTACT', '/contact'],
+];
 
-
-class WorldErrorBoundary extends Component {
-  state = { hasError: false };
-
-  static getDerivedStateFromError() {
-    return { hasError: true };
-  }
-
-  render() {
-    if (this.state.hasError) {
-      return (
-        <div className="world-error" role="alert">
-          <div>
-            <b>THE 3D WORLD COULDN'T LOAD</b>
-            <p>The portfolio sections are still available. You can try loading the experience again.</p>
-            <button onClick={() => window.location.reload()}>RELOAD EXPERIENCE</button>
-          </div>
-        </div>
-      );
-    }
-    return this.props.children;
-  }
-}
-
-const contentMap = {
-  ABOUT: {
-    title: 'The person behind the keyboard',
-    icon: Info,
-    body: <><p>{profile.intro}</p><div className="profile-note"><span>BASED IN</span><b>{profile.location}</b><span>FOCUS</span><b>Java · Backend · Product building</b></div></>,
-  },
-  EXPERIENCE: {
-    title: 'Where I am learning by building',
-    icon: GraduationCap,
-    body: <div className="experience-list">{experience.map((item) => <article className="experience-card" key={item.title}><div className="experience-meta"><span>{item.eyebrow}</span><small>{item.period}</small></div><h3>{item.title}</h3><b>{item.organization}</b><p>{item.detail}</p></article>)}</div>,
-  },
-  SKILLS: {
-    title: 'My skill tree',
-    icon: Sparkles,
-    body: <><p className="section-intro">A snapshot of the tools and concepts I am using or actively learning.</p><div className="skill-grid">{skills.map((skill) => <div className="skill-node" key={skill.name}><span>{skill.name}</span><small>{skill.group}</small></div>)}</div></>,
-  },
-  PROJECTS: {
-    title: 'Things I am building',
-    icon: Rocket,
-    body: <div className="project-list">{projects.map((project) => <article className="project-card" key={project.name}><div className="project-card-top"><span>{project.type}</span><small>{project.status}</small></div><h3>{project.name}</h3><p>{project.description}</p>{project.url ? <a href={project.url} target="_blank" rel="noreferrer">Explore project <ArrowUpRight size={15}/></a> : <span className="project-link-pending">Repository link will be added when verified</span>}</article>)}</div>,
-  },
-  TROPHIES: {
-    title: 'Progress, not pretend trophies',
-    icon: Trophy,
-    body: <><p className="section-intro">A few real milestones from the journey so far. No inflated numbers or made-up awards.</p><div className="timeline">{milestones.map((item, index) => <div className="timeline-item" key={item.title}><b>0{index + 1}</b><div><h3>{item.title}</h3><p>{item.detail}</p></div></div>)}</div></>,
-  },
-  BOOKS: {
-    title: 'The learning shelf',
-    icon: BookOpen,
-    body: <><p className="section-intro">A living list of the areas shaping my engineering journey.</p><div className="learning-list">{learningTracks.map((track) => <article className="learning-card" key={track.title}><BookOpen size={17}/><div><h3>{track.title}</h3><p>{track.detail}</p></div></article>)}</div></>,
-  },
-  'DEV LOG': {
-    title: 'Notes from the build',
-    icon: ScrollText,
-    body: <div className="dev-log">{devLog.map((entry) => <article className="dev-log-entry" key={entry.title}><span>{entry.date}</span><div><h3>{entry.title}</h3><p>{entry.detail}</p></div></article>)}</div>,
-  },
-  CONTACT: {
-    title: 'Find me around the web',
-    icon: Mail,
-    body: <><p>For project updates, collaboration and conversations, you can reach me through any of these channels.</p><div className="contact-links"><a href={`mailto:${profile.email}`}><Mail/> Email <span>{profile.email}</span><ArrowUpRight/></a><a href={profile.linkedin} target="_blank" rel="noreferrer"><Linkedin/> LinkedIn <ArrowUpRight/></a><a href={profile.github} target="_blank" rel="noreferrer"><Github/> GitHub <ArrowUpRight/></a></div><p className="contact-note">Open to learning, building and connecting with fellow developers.</p></>,
-  },
-};
-
-function StartScreen({ onStart, onSkip }) {
-  return <div className="start-screen">
-    <div className="start-grid"/>
-    <div className="start-content">
-      <div className="eyebrow"><span className="pulse-dot"/> AN INTERACTIVE DEVELOPER PORTFOLIO</div>
-      <div className="start-mark"><span>H</span></div>
-      <h1>Harsimrat's<br/><em>DevWorld</em></h1>
-      <p>Not just a portfolio.<br/>A world built from things I make and learn.</p>
-      <button className="primary-button" onClick={onStart}><Joystick size={18}/> START QUEST <ArrowUpRight size={17}/></button>
-      <button className="skip-intro" onClick={onSkip}>SKIP INTRO · SHOW PORTFOLIO <ArrowDown size={13}/></button>
-      <div className="start-foot"><span>BUILT WITH CURIOSITY</span><span>WORLD 01 · THE BUILDER'S GROVE</span></div>
-    </div>
-    <div className="start-orbit orbit-one"/><div className="start-orbit orbit-two"/>
-  </div>;
-}
-
-function MobilePad({ setVector, jump, rest, webShoot }) {
-  const press = (x, y) => (event) => { event.preventDefault(); event.currentTarget.setPointerCapture(event.pointerId); setVector({ x, y }); };
-  const release = () => setVector({ x: 0, y: 0 });
-  return <div className="mobile-pad" onContextMenu={(event) => event.preventDefault()}>
-    <div className="dpad">
-      <button onPointerDown={press(0, 1)} onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release} aria-label="Move forward"><ArrowUp/></button>
-      <div>
-        <button onPointerDown={press(-1, 0)} onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release} aria-label="Move left">‹</button>
-        <button onPointerDown={press(1, 0)} onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release} aria-label="Move right">›</button>
-      </div>
-      <button onPointerDown={press(0, -1)} onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release} aria-label="Move backward"><ArrowDown/></button>
-    </div>
-    <button className="jump-button" onClick={jump} aria-label="Jump">JUMP</button><button className="rest-button" onClick={rest} aria-label="Lie down or stand up">REST</button><button className="web-button" onClick={webShoot} aria-label="Shoot web">WEB</button>
-  </div>;
-}
-
-function Overlay({ selected, onClose }) {
-  const panelRef = useRef(null);
+function PixelWorld({ onNavigate }) {
+  const canvasRef = useRef(null);
+  const [dialogue, setDialogue] = useState('Welcome to World 1 — The Server Forge. Move around and explore.');
+  const [progress, setProgress] = useState(0);
+  const [mobileMove, setMobileMove] = useState(0);
 
   useEffect(() => {
-    if (!selected || !contentMap[selected]) return undefined;
+    const canvas = canvasRef.current;
+    const ctx = canvas.getContext('2d');
+    const W = 960, H = 430;
+    canvas.width = W; canvas.height = H;
+    const keys = new Set();
+    const player = { x: 112, y: 0, vy: 0, jumping: false, resting: false, frame: 0 };
+    const objects = [
+      { x: 205, label: 'ABOUT', message: 'A little about the person behind the keyboard.', path: '/about', color: '#e4a34c' },
+      { x: 385, label: 'PROJECTS', message: 'The things I have been building and experimenting with.', path: '/projects', color: '#8ab9db' },
+      { x: 565, label: 'OPEN SOURCE', message: 'Code is better when it is shared. See my open-source work.', path: '/opensource', color: '#9acb9a' },
+      { x: 745, label: 'ACHIEVEMENTS', message: 'A few milestones from the journey so far.', path: '/achievements', color: '#d8ae70' },
+      { x: 885, label: 'CONTACT', message: 'Want to build something together? Find me here.', path: '/contact', color: '#d88b80' },
+    ];
+    const stars = Array.from({length:130},(_,i)=>({x:(i*173)%W,y:(i*83)%245,s:i%9===0?3:2,a:.35+(i%5)*.12}));
+    const buildings = Array.from({length:26},(_,i)=>({x:i*42-5,w:28+(i%4)*8,h:65+(i*37)%145,shade:i%3}));
+    let raf=0, last=0, camera=0, near=-1, completed=new Set();
 
-    const previouslyFocused = document.activeElement;
-    const panel = panelRef.current;
-    const firstFocusable = panel?.querySelector('button, a[href], input, [tabindex]:not([tabindex="-1"])');
-    firstFocusable?.focus();
-
-    const keepFocusInside = (event) => {
-      if (event.key !== 'Tab' || !panel) return;
-      const focusable = [...panel.querySelectorAll('button, a[href], input, [tabindex]:not([tabindex="-1"])')]
-        .filter((element) => !element.disabled && element.getAttribute('aria-hidden') !== 'true');
-      if (!focusable.length) {
-        event.preventDefault();
-        panel.focus();
-        return;
+    const rect=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));};
+    const text=(value,x,y,size=10,color='#f1e8e5',align='left')=>{ctx.fillStyle=color;ctx.font=`bold ${size}px monospace`;ctx.textAlign=align;ctx.fillText(value,x,y);ctx.textAlign='left';};
+    const drawHero=(x,y,frame,resting)=>{
+      ctx.save(); ctx.translate(Math.round(x),Math.round(y));
+      if(resting){rect(-15,-7,31,9,'#20232b');rect(-12,-12,11,7,'#d9a16d');rect(4,-13,8,7,'#d9a16d');}
+      else {
+        const step=Math.sin(frame)*3;
+        rect(-9,-42,18,17,'#d79a70'); rect(-11,-46,22,8,'#25222a'); rect(-8,-33,16,7,'#1a1b22');
+        rect(-12,-26,24,18,'#a83232'); rect(-10,-24,20,13,'#20242c');
+        rect(-17,-24,6,18,'#d79a70'); rect(11,-24,6,18,'#d79a70');
+        rect(-10,-8,7,10+step,'#262a36'); rect(3,-8,7,10-step,'#262a36');
+        rect(-11,1+step,10,4,'#9d3434'); rect(2,1-step,10,4,'#9d3434');
+        rect(-6,-37,3,3,'#fff'); rect(3,-37,3,3,'#fff');
+        rect(-12,-25,24,2,'#e45b51'); rect(-2,-23,4,10,'#d74b44');
       }
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
+      ctx.restore();
     };
-
-    document.addEventListener('keydown', keepFocusInside);
-    return () => {
-      document.removeEventListener('keydown', keepFocusInside);
-      if (previouslyFocused instanceof HTMLElement && previouslyFocused.isConnected) {
-        previouslyFocused.focus();
-      } else {
-        document.querySelector('.menu-toggle')?.focus();
-      }
+    const draw=(time)=>{
+      const dt=Math.min((time-last)/16.67||1,2); last=time;
+      const moving=keys.has('ArrowRight')||keys.has('KeyD')||keys.has('ArrowLeft')||keys.has('KeyA')||mobileMove!==0;
+      if(keys.has('ArrowRight')||keys.has('KeyD')) player.x+=3.1*dt;
+      if(keys.has('ArrowLeft')||keys.has('KeyA')) player.x-=3.1*dt;
+      if(mobileMove) player.x+=mobileMove*3.1*dt;
+      player.x=Math.max(48,Math.min(910,player.x));
+      if(player.jumping){player.vy+=.42*dt;player.y+=player.vy*dt;if(player.y>=0){player.y=0;player.vy=0;player.jumping=false;}}
+      if(moving&&!player.resting) player.frame+=.18*dt;
+      camera=Math.max(0,Math.min(230,player.x-320));
+      near=objects.findIndex(o=>Math.abs(o.x-player.x)<48);
+      ctx.clearRect(0,0,W,H);
+      rect(0,0,W,H,'#070707');
+      stars.forEach(s=>{ctx.globalAlpha=s.a;rect(s.x,s.y,s.s,s.s,'#d8d0d1');});ctx.globalAlpha=1;
+      // Crescent moon.
+      ctx.beginPath();ctx.arc(826,60,33,0,Math.PI*2);ctx.fillStyle='#a7a0a2';ctx.fill();
+      ctx.beginPath();ctx.arc(842,48,30,0,Math.PI*2);ctx.fillStyle='#080808';ctx.fill();
+      // Distant red nebula and city skyline.
+      for(let i=0;i<90;i++){const x=470+(i*19)%95,y=150+(i*31)%110;rect(x,y,2,2,'#241319');}
+      rect(0,225,W,82,'#180e10');
+      buildings.forEach((b,i)=>{const x=b.x-camera*.22; if(x+b.w<0||x>W)return;const c=['#211b1e','#292326','#181719'][b.shade];rect(x,307-b.h,b.w,b.h,c);rect(x,307-b.h,b.w,3,'#4b4143');for(let yy=318-b.h;yy<300;yy+=18)for(let xx=x+7;xx<x+b.w-4;xx+=14)if((Math.floor(xx+yy+i)%3)!==0)rect(xx,yy,4,5,'#5c5152');});
+      // Ground and repeating tile grid.
+      rect(0,307,W,123,'#09090a');rect(0,307,W,5,'#776b6b');
+      for(let x=-((camera*1.2)%40);x<W;x+=40)rect(x,312,1,118,'#383033');
+      for(let y=312;y<H;y+=22)rect(0,y,W,1,'#383033');
+      // World markers.
+      objects.forEach((o,i)=>{const x=o.x-camera;if(x<-20||x>W+20)return;rect(x-14,273,28,28,'#171315');rect(x-11,276,22,22,o.color);rect(x-7,280,14,14,'#171315');text(String(i+1),x,291,10,o.color,'center');if(near===i){rect(x-54,245,108,19,'#e8e1df');text(o.label,x,258,9,'#171315','center');}});
+      // Character.
+      drawHero(player.x-camera,307+player.y,player.frame,player.resting);
+      // Interaction hint and controls.
+      if(near>=0){rect(600,18,330,30,'#141011');text('PRESS E / ENTER TO INTERACT',615,37,11,'#f2e8e4');}
+      text('WORLD 1 · THE SERVER FORGE',76,28,13,'#eee5e4');
+      rect(76,40,245,26,'#171315');rect(82,46,231,14,'#050505');
+      for(let i=0;i<5;i++){rect(93+i*43,50,11,7,i<completed.size?'#e5ad62':'#55494b');}
+      rect(0,0,W,3,'#241b1d');
+      raf=requestAnimationFrame(draw);
     };
-  }, [selected]);
+    const interact=()=>{if(near<0){setDialogue('Keep exploring. Walk towards a marker to discover a section.');return;}const o=objects[near];completed.add(near);setProgress(completed.size);setDialogue(o.message);onNavigate(o.path);};
+    const onKeyDown=(e)=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space'].includes(e.code))e.preventDefault();keys.add(e.code);if((e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW')&&!player.jumping){player.jumping=true;player.vy=-8;}if(e.code==='KeyL')player.resting=!player.resting;if(e.code==='KeyE'||e.code==='Enter')interact();};
+    const onKeyUp=(e)=>keys.delete(e.code);
+    const onClick=(e)=>{const r=canvas.getBoundingClientRect();const x=(e.clientX-r.left)/r.width*W+camera;const o=objects.findIndex(v=>Math.abs(v.x-x)<45);if(o>=0){player.x=objects[o].x;near=o;interact();}};
+    window.addEventListener('keydown',onKeyDown);window.addEventListener('keyup',onKeyUp);canvas.addEventListener('click',onClick);
+    raf=requestAnimationFrame(draw);
+    return()=>{cancelAnimationFrame(raf);window.removeEventListener('keydown',onKeyDown);window.removeEventListener('keyup',onKeyUp);canvas.removeEventListener('click',onClick);};
+  },[mobileMove,onNavigate]);
 
-  if (!selected || !contentMap[selected]) return null;
-  const item = contentMap[selected];
-  const Icon = item.icon;
-  return <div className="panel-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-    <section ref={panelRef} className="info-panel" role="dialog" aria-modal="true" aria-labelledby="panel-title" tabIndex={-1}>
-      <div className="panel-top"><span><Icon size={16}/> FIELD NOTES / {selected}</span><button onClick={onClose} aria-label="Close panel"><X/></button></div>
-      <h2 id="panel-title">{item.title}</h2>
-      <div className="panel-body">{item.body}</div>
-      <div className="panel-bottom"><span>HARSIMRAT · DEVWORLD</span><span>ESC TO CLOSE</span></div>
-    </section>
-  </div>;
+  return <section className="game-stage" aria-label="2D pixel-art portfolio game">
+    <canvas ref={canvasRef} className="pixel-world" aria-label="Night city game world. Walk with A and D, jump with Space, interact with E."/>
+    <div className="game-hud"><div className="hud-title">WORLD 1 · THE SERVER FORGE</div><div className="hud-progress"><span>{progress}/5 SECTORS FOUND</span><i><b style={{width:`${progress*20}%`}}/></i></div></div>
+    <div className="dialogue-box"><div className="dialogue-avatar">H</div><div><small>HARSIMRAT</small><p>{dialogue}</p></div><span>▼</span></div>
+    <div className="game-controls"><span>← → WALK</span><span>↑ JUMP</span><span>L LIE DOWN</span><span>E INTERACT</span></div>
+    <div className="touch-controls"><button onPointerDown={()=>setMobileMove(-1)} onPointerUp={()=>setMobileMove(0)} onPointerLeave={()=>setMobileMove(0)}>◀</button><button onPointerDown={()=>setMobileMove(1)} onPointerUp={()=>setMobileMove(0)} onPointerLeave={()=>setMobileMove(0)}>▶</button><button onClick={()=>window.dispatchEvent(new KeyboardEvent('keydown',{code:'Space'}))}>JUMP</button><button onClick={()=>window.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyE'}))}>TALK</button></div>
+  </section>;
 }
 
-export default function App() {
-  const [started, setStarted] = useState(false);
-  const [selected, setSelected] = useState('');
-  const [mobileVector, setMobileVector] = useState({ x: 0, y: 0 });
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [showHelp, setShowHelp] = useState(true);
-  const [visited, setVisited] = useState([]);
-  const menuToggleRef = useRef(null);
+function Menu({open,setOpen,navigate}) {
+  return <><button className="menu-button" onClick={()=>setOpen(!open)} aria-expanded={open}><Menu size={18}/> MENU</button>{open&&<div className="pixel-menu"><button className="menu-close" onClick={()=>setOpen(false)}><X size={16}/> CLOSE</button>{pages.map(([label,path])=><button key={path} onClick={()=>{setOpen(false);navigate(path);}}>{label}<ChevronRight size={14}/></button>)}</div>}</>;
+}
 
-  const choose = (name) => {
-    setMobileVector({ x: 0, y: 0 });
-    setSelected(name);
-    setMenuOpen(false);
-    setVisited((current) => current.includes(name) ? current : [...current, name]);
-  };
-  const start = () => setStarted(true);
-  const skipIntro = () => { setStarted(true); choose('ABOUT'); };
-  const triggerKey = (code) => {
-    window.dispatchEvent(new KeyboardEvent('keydown', { code, bubbles: true }));
-    window.dispatchEvent(new KeyboardEvent('keyup', { code, bubbles: true }));
-  };
-  const jump = () => triggerKey('Space');
-  const webShoot = () => triggerKey('KeyE');
-  const rest = () => { window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyL', bubbles: true })); window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyL', bubbles: true })); };
+function PixelCard({eyebrow,title,description,tags=[],href,action='GITHUB'}) {
+  return <article className="pixel-card"><div className="card-top"><span>{eyebrow}</span><b>FEATURED</b></div><div className="card-screen"><h3>{title}</h3><p>{description}</p></div><div className="tag-list">{tags.map(t=><span key={t}>{t}</span>)}</div>{href&&<a className="pixel-button" href={href} target="_blank" rel="noreferrer">{action} <ArrowUpRight size={14}/></a>}</article>;
+}
 
-  useEffect(() => {
-    const onKeyDown = (event) => {
-      if (!started && event.code === 'Enter') start();
-      if (event.code === 'Escape') {
-        setSelected('');
-        setMenuOpen(false);
-        if (window.matchMedia('(max-width: 760px)').matches) {
-          window.requestAnimationFrame(() => menuToggleRef.current?.focus());
-        }
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [started]);
+function PageShell({eyebrow,title,description,children,navigate}) {
+  return <main className="content-page"><div className="page-topline"><button onClick={()=>navigate('/')}><ArrowLeft size={14}/> TITLE SCREEN</button><span>HARSIMRAT / DEVWORLD</span></div><header className="page-heading"><small>{eyebrow}</small><h1>{title}</h1><p>{description}</p></header>{children}</main>;
+}
 
-  return <main className="app-shell">
-    {!started ? <StartScreen onStart={start} onSkip={skipIntro}/> : <>
-      <div className="game-canvas"><WorldErrorBoundary><Suspense fallback={<div className="world-loading" role="status">Loading your world…</div>}><GameCanvas onSelect={choose} mobileVector={mobileVector} started={started} paused={!!selected || menuOpen}/></Suspense></WorldErrorBoundary></div>
-      <header className="game-header">
-        <a className="brand" href="#top" onClick={(event) => { event.preventDefault(); setSelected(''); }}><span className="brand-icon">H</span><span>HARSIMRAT <small>DEVWORLD</small></span></a>
-        <nav aria-label="Portfolio sections">{sections.map((name) => <button key={name} onClick={() => choose(name)} className={selected === name ? 'active' : ''}>{name}</button>)}</nav>
-        <button ref={menuToggleRef} className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu" aria-expanded={menuOpen}><Menu/></button>
-        <a className="github-link" href={profile.github} target="_blank" rel="noreferrer"><Github size={16}/> GITHUB <ArrowUpRight size={14}/></a>
-      </header>
-      {menuOpen && <div className="mobile-menu">{sections.map((name) => <button key={name} onClick={() => choose(name)}>{name}</button>)}</div>}
-      <div className="world-title"><span className="live-label"><i/> WORLD 01 · THE BUILDER'S GROVE</span><h1>THE<br/><em>DEVVERSE</em></h1><p>{profile.role}. Explore the places that make up my journey.</p></div>
-      <div className={`quest-card ${visited.length === sections.length ? 'quest-complete' : ''}`} aria-label={`Exploration progress: ${visited.length} of ${sections.length} landmarks discovered`}><div className="quest-icon"><Compass size={18}/></div><div className="quest-copy"><small>{visited.length === sections.length ? 'QUEST COMPLETE' : 'ACTIVE QUEST'}</small><b>{visited.length === sections.length ? 'World discovered' : 'Discover my world'}</b><span>{visited.length === sections.length ? 'Every landmark explored' : 'Visit the glowing landmarks'}</span><div className="quest-progress" role="progressbar" aria-label="Landmarks discovered" aria-valuemin="0" aria-valuemax={sections.length} aria-valuenow={visited.length}><i style={{ width: `${(visited.length / sections.length) * 100}%` }}/></div></div><span className="quest-count">{String(visited.length).padStart(2, '0')} / {String(sections.length).padStart(2, '0')}</span></div>
-      {showHelp && !selected && !menuOpen && <div className="controls-hint"><button className="hint-close" onClick={() => setShowHelp(false)} aria-label="Dismiss controls"><X size={13}/></button><b><MousePointer2 size={14}/> HOW TO EXPLORE</b><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move around</span><span><kbd>SPACE</kbd> Jump</span><span><kbd>L</kbd> Lie down / stand up</span><span><kbd>E</kbd> Shoot a web strand</span><span>Tap a glowing landmark to explore</span></div>}
-      {!selected && !menuOpen && <MobilePad setVector={setMobileVector} jump={jump} rest={rest} webShoot={webShoot}/>}
-      <div className="bottom-status"><span><ShieldCheck size={14}/> PORTFOLIO BUILD 0.2</span><span>MOVE TO EXPLORE <i>·</i> CLICK TO INTERACT</span></div>
-      <Overlay selected={selected} onClose={() => setSelected('')}/>
-    </>}
-  </main>;
+function AboutPage({navigate}) {
+  return <PageShell navigate={navigate} eyebrow="PLAYER PROFILE · ABOUT" title="About Me" description="A little about the person behind the keyboard.">
+    <section className="about-layout"><div className="avatar-panel"><div className="large-pixel-avatar">H</div><b>PLAYER 01</b><span>JAVA BACKEND DEVELOPER IN PROGRESS</span></div><div className="paper-panel"><h2>HELLO, WORLD.</h2><p>{profile.intro}</p><div className="stat-row"><span>EDUCATION</span><b>{profile.education}</b></div><div className="stat-row"><span>FOCUS</span><b>Java · Spring Boot · Backend Engineering</b></div><div className="stat-row"><span>LOCATION</span><b>{profile.location}</b></div></div></section>
+    <h2 className="section-title">SKILL INVENTORY</h2><div className="skill-cards">{skills.map(s=><div className="skill-chip" key={s.name}><b>{s.name}</b><small>{s.group}</small></div>)}</div>
+  </PageShell>;
+}
+function ProjectsPage({navigate}) {
+  return <PageShell navigate={navigate} eyebrow="EXPLORE · PROJECTS" title="Projects" description="Things I have built, broken, improved and learned from."><div className="project-grid">{projects.map((p,i)=><PixelCard key={p.name} eyebrow={`SLOT ${String(i+1).padStart(2,'0')} · ${p.type}`} title={p.name} description={p.description} tags={p.tags} href={p.url}/>)}</div></PageShell>;
+}
+function OpenSourcePage({navigate}) {
+  return <PageShell navigate={navigate} eyebrow="COMMUNITY · OPEN SOURCE" title="Open Source" description="Learning in public by reading unfamiliar codebases, writing tests and collaborating with maintainers."><div className="open-source-list">{openSource.map(item=><article className="paper-panel contribution-card" key={item.name}><div><small>{item.project} · {item.status}</small><h2>{item.name}</h2><p>{item.description}</p><p className="contribution-meta">{item.details}</p></div><a className="pixel-button" href={item.url} target="_blank" rel="noreferrer">VIEW CONTRIBUTION <ArrowUpRight size={14}/></a></article>)}</div></PageShell>;
+}
+function AchievementsPage({navigate}) {
+  return <PageShell navigate={navigate} eyebrow="PLAYER RECORD · MILESTONES" title="Achievements" description="Milestones earned through participation, building and steady progress."><div className="achievement-grid">{milestones.map((m,i)=><article className="paper-panel achievement-card" key={m.title}><small>ACHIEVEMENT 0{i+1}</small><h2>{m.title}</h2><p>{m.detail}</p></article>)}</div></PageShell>;
+}
+function BlogPage({navigate}) {
+  const [query,setQuery]=useState('');
+  const filtered=devLog.filter(d=>(d.title+' '+d.detail).toLowerCase().includes(query.toLowerCase()));
+  return <PageShell navigate={navigate} eyebrow="EXPLORE · DEV LOG" title="Dev Log" description="Build notes, project updates and lessons from the engineering journey."><div className="blog-tools"><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search entries..." aria-label="Search dev log"/><span>{filtered.length} ENTRIES</span></div><div className="blog-list">{filtered.map((entry,i)=><article className="paper-panel blog-entry" key={entry.title}><small>{entry.date} · DEV LOG / {String(i+1).padStart(2,'0')}</small><h2>{entry.title}</h2><p>{entry.detail}</p></article>)}</div></PageShell>;
+}
+function ContactPage({navigate}) {
+  return <PageShell navigate={navigate} eyebrow="CONNECT · CONTACT" title="Let's Talk" description="Have an idea, an opportunity or a project to discuss? Send a message."><div className="contact-grid"><a className="paper-panel contact-tile" href={`mailto:${profile.email}`}><Mail/><b>EMAIL</b><span>{profile.email}</span></a><a className="paper-panel contact-tile" href={profile.linkedin} target="_blank" rel="noreferrer"><Linkedin/><b>LINKEDIN</b><span>Connect professionally</span></a><a className="paper-panel contact-tile" href={profile.github} target="_blank" rel="noreferrer"><Github/><b>GITHUB</b><span>@harsimrats-khehra</span></a></div><form className="contact-form" onSubmit={e=>{e.preventDefault();window.location.href=`mailto:${profile.email}?subject=${encodeURIComponent(e.currentTarget.subject.value)}&body=${encodeURIComponent(e.currentTarget.message.value)}`;}}><div className="form-title"><b>SEND A MESSAGE</b><span>AGENT-READY</span></div><label>YOUR NAME<input name="name" required/></label><label>YOUR EMAIL<input name="email" type="email" required/></label><label>WHAT'S IT ABOUT?<select name="subject"><option>Project collaboration</option><option>Internship opportunity</option><option>Open source</option><option>Something else</option></select></label><label>MESSAGE<textarea name="message" rows="5" required/></label><button className="pixel-button" type="submit">SEND MESSAGE <ArrowUpRight size={14}/></button></form></PageShell>;
+}
+
+export default function App(){
+  const [path,setPath]=useState(window.location.pathname);
+  const [menuOpen,setMenuOpen]=useState(false);
+  const navigate=useCallback((next)=>{if(window.location.pathname!==next)window.history.pushState({},'',next);setPath(next);window.scrollTo(0,0);},[]);
+  useEffect(()=>{const back=()=>setPath(window.location.pathname);window.addEventListener('popstate',back);return()=>window.removeEventListener('popstate',back);},[]);
+  const pageProps={navigate};
+  let content;
+  if(path==='/about')content=<AboutPage {...pageProps}/>;
+  else if(path==='/projects')content=<ProjectsPage {...pageProps}/>;
+  else if(path==='/opensource')content=<OpenSourcePage {...pageProps}/>;
+  else if(path==='/achievements')content=<AchievementsPage {...pageProps}/>;
+  else if(path==='/blog')content=<BlogPage {...pageProps}/>;
+  else if(path==='/contact')content=<ContactPage {...pageProps}/>;
+  else content=<><header className="home-header"><a href="/" onClick={e=>e.preventDefault()}>HARSIMRAT <small>PLAYER 01</small></a><span>PORTFOLIO · 2026</span></header><PixelWorld onNavigate={navigate}/><section className="home-intro"><small>PLAYER PROFILE / 001</small><h1>Harsimrat Singh Khehra</h1><p>{profile.role}. Building things, learning systems and contributing to open source.</p><div className="home-links"><button onClick={()=>navigate('/projects')}>VIEW PROJECTS <ArrowUpRight size={14}/></button><button onClick={()=>navigate('/opensource')}>OPEN SOURCE <ArrowUpRight size={14}/></button></div></section></>;
+  return <div className="site-shell"><div className="starfield"/>{content}<Menu open={menuOpen} setOpen={setMenuOpen} navigate={navigate}/><footer className="site-footer"><span>© 2026 HARSIMRAT SINGH KHEHRA</span><span>BUILT WITH CURIOSITY · PRESS START TO EXPLORE</span></footer></div>;
 }
