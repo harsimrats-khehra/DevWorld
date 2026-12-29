@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowUpRight, Github, Linkedin, Mail, Menu, X, ChevronRight,
 import { profile, projects, skills, milestones, openSource, devLog } from './data/portfolio.js';
 
 const pages = [
-  ['ABOUT', '/about'], ['PROJECTS', '/projects'], ['OPEN SOURCE', '/opensource'],
+  ['ABOUT', '/about'], ['CAREER MODE', '/career'], ['PROJECTS', '/projects'], ['OPEN SOURCE', '/opensource'],
   ['ACHIEVEMENTS', '/achievements'], ['DEV LOG', '/blog'], ['CONTACT', '/contact'],
 ];
 
@@ -121,6 +121,18 @@ function AboutPage({navigate}) {
     <h2 className="section-title">SKILL INVENTORY</h2><div className="skill-cards">{skills.map(s=><div className="skill-chip" key={s.name}><b>{s.name}</b><small>{s.group}</small></div>)}</div>
   </PageShell>;
 }
+
+function CareerPage({navigate}) {
+  const roles = [
+    ['EDUCATION','B.Tech · Computer Science & Engineering','IKGPTU','Building foundations in programming, software engineering and computer science.'],
+    ['PROJECT BUILDING','Independent software developer','Android · Web · AI · Developer tooling','Learning by taking ideas from problem statements to working prototypes.'],
+    ['OPEN SOURCE','Contributor · AI-on-Demand REST API','Community collaboration','Submitted a focused validator fix with regression tests; PR #782 is open for maintainer review.']
+  ];
+  return <PageShell navigate={navigate} eyebrow="PLAYER PROFILE · CAREER MODE" title="Career Mode" description="My current path, the systems I am learning and the work I am growing into.">
+    <div className="career-grid">{roles.map((r,i)=><article className="paper-panel career-card" key={r[1]}><small>PROFILE SLOT 0{i+1} · {r[0]}</small><h2>{r[1]}</h2><b>{r[2]}</b><p>{r[3]}</p></article>)}</div>
+  </PageShell>;
+}
+
 function ProjectsPage({navigate}) {
   return <PageShell navigate={navigate} eyebrow="EXPLORE · PROJECTS" title="Projects" description="Things I have built, broken, improved and learned from."><div className="project-grid">{projects.map((p,i)=><PixelCard key={p.name} eyebrow={`SLOT ${String(i+1).padStart(2,'0')} · ${p.type}`} title={p.name} description={p.description} tags={p.tags} href={p.url}/>)}</div></PageShell>;
 }
@@ -147,6 +159,7 @@ export default function App(){
   const pageProps={navigate};
   let content;
   if(path==='/about')content=<AboutPage {...pageProps}/>;
+  else if(path==='/career')content=<CareerPage {...pageProps}/>;
   else if(path==='/projects')content=<ProjectsPage {...pageProps}/>;
   else if(path==='/opensource')content=<OpenSourcePage {...pageProps}/>;
   else if(path==='/achievements')content=<AchievementsPage {...pageProps}/>;
