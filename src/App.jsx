@@ -3,8 +3,8 @@ import { ArrowLeft, ArrowUpRight, Github, Linkedin, Mail, Menu as MenuIcon, X, C
 import { profile, projects, skills, milestones, openSource, devLog } from './data/portfolio.js';
 
 const pages = [
-  ['ABOUT', '/about'], ['CAREER MODE', '/career'], ['PROJECTS', '/projects'], ['OPEN SOURCE', '/opensource'],
-  ['ACHIEVEMENTS', '/achievements'], ['DEV LOG', '/blog'], ['CONTACT', '/contact'],
+  ['ABOUT', '/about'], ['EXPERIENCE', '/career'], ['SKILLS', '/skills'], ['PROJECTS', '/projects'],
+  ['TROPHIES', '/achievements'], ['BOOKS', '/books'], ['DEV LOG', '/blog'], ['CONTACT', '/contact'],
 ];
 
 function PixelWorld({ onNavigate }) {
@@ -124,7 +124,26 @@ function PageShell({eyebrow,title,description,children,navigate}) {
 function AboutPage({navigate}) {
   return <PageShell navigate={navigate} eyebrow="PLAYER PROFILE · ABOUT" title="About Me" description="A little about the person behind the keyboard.">
     <section className="about-layout"><div className="avatar-panel"><div className="large-pixel-avatar">H</div><b>PLAYER 01</b><span>JAVA BACKEND DEVELOPER IN PROGRESS</span></div><div className="paper-panel"><h2>HELLO, WORLD.</h2><p>{profile.intro}</p><div className="stat-row"><span>EDUCATION</span><b>{profile.education}</b></div><div className="stat-row"><span>FOCUS</span><b>Java · Spring Boot · Backend Engineering</b></div><div className="stat-row"><span>LOCATION</span><b>{profile.location}</b></div></div></section>
-    <h2 className="section-title">SKILL INVENTORY</h2><div className="skill-cards">{skills.map(s=><div className="skill-chip" key={s.name}><b>{s.name}</b><small>{s.group}</small></div>)}</div>
+  </PageShell>;
+}
+
+
+function SkillsPage({navigate}) {
+  const groups=[...new Set(skills.map(skill=>skill.group))];
+  return <PageShell navigate={navigate} eyebrow="EXPLORE · SKILLS" title="Skill Tree" description="The tools and concepts I am learning and using, one branch at a time.">
+    <div className="skill-tree-heading"><b>PLAYER 01 · SKILL INVENTORY</b><span>{skills.length} SKILLS TRACKED</span></div>
+    <div className="skill-branches">{groups.map(group=><section className="paper-panel skill-branch" key={group}><small>{group.toUpperCase()}</small><div className="skill-cards">{skills.filter(skill=>skill.group===group).map(skill=><div className="skill-chip" key={skill.name}><b>{skill.name}</b><small>{skill.group}</small></div>)}</div></section>)}</div>
+  </PageShell>;
+}
+
+function BooksPage({navigate}) {
+  const resources=[
+    {title:'Kunal Kushwaha · Java Playlist',author:'Video learning resource',note:'Core Java concepts, object-oriented programming and the path toward backend development.',status:'LEARNING'},
+    {title:'Jakob Jenkov · Java Concurrency',author:'Tutorial series',note:'Threads, synchronization, the Java Memory Model and practical concurrency concepts.',status:'IN PROGRESS'},
+  ];
+  return <PageShell navigate={navigate} eyebrow="EXPLORE · LIBRARY" title="Learning Shelf" description="Resources guiding my current learning journey.">
+    <div className="library-grid">{resources.map((resource,index)=><article className="paper-panel library-card" key={resource.title}><div className="library-cover"><span>RESOURCE 0{index+1}</span><b>{index===0?'JAVA':'JMM'}</b><small>{resource.status}</small></div><div><small>{resource.author}</small><h2>{resource.title}</h2><p>{resource.note}</p></div></article>)}</div>
+    <p className="library-note">This shelf currently highlights learning resources rather than books; I’ll add a reading list as it develops.</p>
   </PageShell>;
 }
 
@@ -146,7 +165,7 @@ function OpenSourcePage({navigate}) {
   return <PageShell navigate={navigate} eyebrow="COMMUNITY · OPEN SOURCE" title="Open Source" description="Learning in public by reading unfamiliar codebases, writing tests and collaborating with maintainers."><div className="open-source-list">{openSource.map(item=><article className="paper-panel contribution-card" key={item.name}><div><small>{item.project} · {item.status}</small><h2>{item.name}</h2><p>{item.description}</p><p className="contribution-meta">{item.details}</p></div><a className="pixel-button" href={item.url} target="_blank" rel="noreferrer">VIEW CONTRIBUTION <ArrowUpRight size={14}/></a></article>)}</div></PageShell>;
 }
 function AchievementsPage({navigate}) {
-  return <PageShell navigate={navigate} eyebrow="PLAYER RECORD · MILESTONES" title="Achievements" description="Milestones earned through participation, building and steady progress."><div className="achievement-grid">{milestones.map((m,i)=><article className="paper-panel achievement-card" key={m.title}><small>ACHIEVEMENT 0{i+1}</small><h2>{m.title}</h2><p>{m.detail}</p></article>)}</div></PageShell>;
+  return <PageShell navigate={navigate} eyebrow="PLAYER RECORD · TROPHIES" title="Trophy Room" description="Achievements unlocked so far through building, learning and contributing."><div className="achievement-grid">{milestones.map((m,i)=><article className="paper-panel achievement-card" key={m.title}><small>ACHIEVEMENT 0{i+1}</small><h2>{m.title}</h2><p>{m.detail}</p></article>)}</div></PageShell>;
 }
 function BlogPage({navigate}) {
   const [query,setQuery]=useState('');
@@ -168,6 +187,8 @@ export default function App(){
   let content;
   if(path==='/about')content=<AboutPage {...pageProps}/>;
   else if(path==='/career')content=<CareerPage {...pageProps}/>;
+  else if(path==='/skills')content=<SkillsPage {...pageProps}/>;
+  else if(path==='/books')content=<BooksPage {...pageProps}/>;
   else if(path==='/projects')content=<ProjectsPage {...pageProps}/>;
   else if(path==='/opensource')content=<OpenSourcePage {...pageProps}/>;
   else if(path==='/achievements')content=<AchievementsPage {...pageProps}/>;
