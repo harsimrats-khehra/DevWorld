@@ -14,3 +14,23 @@
 .blog-filters button{background:transparent;color:#e4dddd;border:2px solid #5d5052;padding:9px 13px;font:8px 'Press Start 2P'}
 .blog-filters button.active,.blog-filters button:hover{background:#a83b32;border-color:#d05a4d;color:#fff}
 @media(max-width:850px){.career-grid{grid-template-columns:1fr}}
+
+
+/* Reference-aligned Skills and Library sections. */
+.skill-tree-heading{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:14px 18px;margin-bottom:18px;border:2px solid #65575a;background:#100d0e;color:#eee;font:9px 'Press Start 2P'}
+.skill-tree-heading span{color:#d4a45c}
+.skill-branches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.skill-branch{padding:18px}
+.skill-branch>small{display:block;color:#a63a32;font:9px 'Press Start 2P';margin-bottom:14px}
+.skill-branch .skill-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+.library-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.library-card{display:grid;grid-template-columns:118px 1fr;gap:18px;align-items:start}
+.library-cover{min-height:166px;padding:12px 9px;display:flex;flex-direction:column;justify-content:space-between;background:#171112;border:3px solid #75676a;color:#eee;box-shadow:4px 4px #000}
+.library-cover span,.library-cover small{font:7px 'Press Start 2P';color:#d6a45b;line-height:1.6}
+.library-cover b{font:20px 'Press Start 2P';text-align:center;color:#eee}
+.library-card>div:last-child>small{color:#a63a32;font:8px 'Press Start 2P'}
+.library-card h2{font-size:12px;overflow-wrap:anywhere}
+.library-card p{font-size:20px}
+.library-note{color:#b6a8a9;font-size:19px;margin-top:20px}
+@media(max-width:850px){.skill-branches,.library-grid{grid-template-columns:1fr}}
+@media(max-width:600px){.skill-tree-heading{align-items:flex-start;flex-direction:column;font-size:7px}.library-card{grid-template-columns:90px 1fr;gap:12px}.library-cover{min-height:145px}.skill-branch .skill-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
