@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 test('home renders the 2D pixel-art world and navigation', async ({page})=>{
   await page.goto('/');
-  await expect(page.getByRole('region',{name:'2D pixel-art portfolio game'})).toBeVisible();
+  await expect(page.getByRole('region',{name:'2D pixel-art portfolio world'})).toBeVisible();
   await expect(page.locator('canvas.pixel-world')).toBeVisible();
   await expect(page.locator('.game-controls')).toHaveCount(0);
   await expect(page.locator('.touch-controls')).toHaveCount(0);
