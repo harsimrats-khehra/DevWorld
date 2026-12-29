@@ -94,3 +94,14 @@ test('mobile world preserves its landscape canvas and announces dialogue',async(
   await expect(page.locator('.dialogue-box')).toHaveAttribute('aria-live','polite');
   await expect(page.locator('.dialogue-box')).toBeVisible();
 });
+
+
+test('world landmarks are keyboard-accessible through a dedicated navigation',async({page})=>{
+  await page.goto('/');
+  const landmarks=page.getByRole('navigation',{name:'World landmarks'});
+  await expect(landmarks.getByRole('button',{name:'ABOUT'})).toBeVisible();
+  await landmarks.getByRole('button',{name:'PROJECTS'}).focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\\/projects$/);
+  await expect(page.getByRole('heading',{name:'Projects'})).toBeVisible();
+});
