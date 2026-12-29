@@ -79,7 +79,7 @@ function PixelWorld({ onNavigate }) {
       drawHero(player.x-camera,307+player.y,player.frame,player.resting);
       // Interaction hint and controls.
       if(near>=0){rect(600,18,330,30,'#141011');text('PRESS E / ENTER TO INTERACT',615,37,11,'#f2e8e4');}
-      text(worldName,76,28,13,'#eee5e4');
+      text(currentWorldName,76,28,13,'#eee5e4');
       rect(76,40,245,26,'#171315');rect(82,46,231,14,'#050505');
       for(let i=0;i<5;i++){rect(93+i*43,50,11,7,i<completed.size?'#e5ad62':'#55494b');}
       rect(0,0,W,3,'#241b1d');
