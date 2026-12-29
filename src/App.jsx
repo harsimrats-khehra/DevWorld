@@ -213,10 +213,8 @@ function PixelWorld({ onNavigate }) {
       });
       // The character is a visual guide; navigation stays scroll-and-click.
       drawHero(player.x-camera,307,0,false);
+      // Keep canvas art clear; the accessible DOM HUD owns title and progress.
       text('CLICK A MARKER TO EXPLORE',W-76,28,10,'#f2e8e4','right');
-      text(worldName,76,28,13,'#eee5e4');
-      rect(76,40,245,26,'#171315');rect(82,46,231,14,'#050505');
-      for(let i=0;i<5;i++){rect(93+i*43,50,11,7,i<completed.size?'#e5ad62':'#55494b');}
       rect(0,0,W,3,'#241b1d');
       raf=requestAnimationFrame(draw);
     };
