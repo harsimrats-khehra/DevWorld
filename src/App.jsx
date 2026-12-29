@@ -109,7 +109,8 @@ function PixelWorld({ onNavigate }) {
 }
 
 function Menu({open,setOpen,navigate}) {
-  return <><button className="menu-button" onClick={()=>setOpen(!open)} aria-expanded={open}><MenuIcon size={18}/> MENU</button>{open&&<div className="pixel-menu"><button className="menu-close" onClick={()=>setOpen(false)}><X size={16}/> CLOSE</button>{pages.map(([label,path])=><button key={path} onClick={()=>{setOpen(false);navigate(path);}}>{label}<ChevronRight size={14}/></button>)}</div>}</>;
+  useEffect(()=>{if(!open)return;const closeOnEscape=(event)=>{if(event.key==='Escape')setOpen(false);};window.addEventListener('keydown',closeOnEscape);return()=>window.removeEventListener('keydown',closeOnEscape);},[open,setOpen]);
+  return <><button className="menu-button" onClick={()=>setOpen(!open)} aria-expanded={open} aria-controls="pixel-navigation"><MenuIcon size={18}/> MENU</button>{open&&<nav id="pixel-navigation" className="pixel-menu" aria-label="Main navigation"><button className="menu-close" onClick={()=>setOpen(false)}><X size={16}/> CLOSE</button>{pages.map(([label,path])=><button key={path} onClick={()=>{setOpen(false);navigate(path);}}>{label}<ChevronRight size={14}/></button>)}</nav>}</>;
 }
 
 function PixelCard({eyebrow,title,description,tags=[],href,action='GITHUB'}) {
