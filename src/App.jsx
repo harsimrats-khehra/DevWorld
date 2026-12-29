@@ -50,15 +50,43 @@ function PixelWorld({ onNavigate }) {
       camera=0;
       near=-1;
       ctx.clearRect(0,0,W,H);
-      rect(0,0,W,H,'#070707');
-      stars.forEach(s=>{ctx.globalAlpha=s.a;rect(s.x,s.y,s.s,s.s,'#d8d0d1');});ctx.globalAlpha=1;
-      // Crescent moon.
+      // Deep midnight gradient with a restrained crimson horizon.
+      const sky=ctx.createLinearGradient(0,0,0,H);
+      sky.addColorStop(0,'#08090e');sky.addColorStop(.52,'#171018');sky.addColorStop(1,'#08090b');
+      rect(0,0,W,H,'#08090e');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+      const haze=ctx.createRadialGradient(525,205,12,525,205,260);
+      haze.addColorStop(0,'rgba(111, thirty, 49, 0.22)'.replace('thirty','30'));
+      haze.addColorStop(1,'rgba(111,30,49,0)');
+      ctx.fillStyle=haze;ctx.fillRect(280,0,500,310);
+      stars.forEach((s,i)=>{ctx.globalAlpha=s.a;rect(s.x,s.y,s.s,s.s,i%7===0?'#e7b8a5':'#d8d0d1');});ctx.globalAlpha=1;
+      // Distant mountain silhouettes establish depth behind the skyline.
+      ctx.fillStyle='#130f17';ctx.beginPath();ctx.moveTo(0,263);
+      for(let x=0;x<=W;x+=80)ctx.lineTo(x,218+((x*7)%37));
+      ctx.lineTo(W,307);ctx.lineTo(0,307);ctx.closePath();ctx.fill();
+      // Moon halo and crescent.
+      const moonGlow=ctx.createRadialGradient(826,60,4,826,60,92);
+      moonGlow.addColorStop(0,'rgba(190,177,174,.20)');moonGlow.addColorStop(1,'rgba(190,177,174,0)');
+      ctx.fillStyle=moonGlow;ctx.fillRect(730,0,190,160);
       ctx.beginPath();ctx.arc(826,60,33,0,Math.PI*2);ctx.fillStyle='#a7a0a2';ctx.fill();
-      ctx.beginPath();ctx.arc(842,48,30,0,Math.PI*2);ctx.fillStyle='#080808';ctx.fill();
-      // Distant red nebula and city skyline.
-      for(let i=0;i<90;i++){const x=470+(i*19)%95,y=150+(i*31)%110;rect(x,y,2,2,'#241319');}
+      ctx.beginPath();ctx.arc(842,48,30,0,Math.PI*2);ctx.fillStyle='#111018';ctx.fill();
+      // Layered distant red haze and atmospheric city silhouettes.
       rect(0,225,W,82,'#180e10');
-      buildings.forEach((b,i)=>{const x=b.x-camera*.22; if(x+b.w<0||x>W)return;const c=['#211b1e','#292326','#181719'][b.shade];rect(x,307-b.h,b.w,b.h,c);rect(x,307-b.h,b.w,3,'#4b4143');for(let yy=318-b.h;yy<300;yy+=18)for(let xx=x+7;xx<x+b.w-4;xx+=14)if((Math.floor(xx+yy+i)%3)!==0)rect(xx,yy,4,5,'#5c5152');});
+      for(let i=0;i<90;i++){const x=470+(i*19)%95,y=150+(i*31)%110;rect(x,y,2,2,'#39202a');}
+      for(let i=0;i<32;i++){
+        const x=i*34-8,base=286-(i%4)*7,h=24+(i*29)%54,w=20+(i%3)*7;
+        rect(x,base-h,w,h,i%2?'#19151d':'#211722');
+        if(i%4===0)rect(x+Math.floor(w/2),base-h-7,3,7,'#38202a');
+      }
+      // Near skyline: individually lit windows add scale and atmosphere.
+      buildings.forEach((b,i)=>{
+        const x=b.x-camera*.22;if(x+b.w<0||x>W)return;
+        const c=['#211b1e','#292326','#181719'][b.shade];
+        rect(x,307-b.h,b.w,b.h,c);rect(x,307-b.h,b.w,3,'#554448');
+        for(let yy=318-b.h;yy<300;yy+=18)for(let xx=x+7;xx<x+b.w-4;xx+=14){
+          if((Math.floor(xx+yy+i)%3)!==0)rect(xx,yy,4,5,'#5c5152');
+          if((Math.floor(xx*3+yy+i)%11)===0)rect(xx,yy,4,5,'#9a6653');
+        }
+      });
       // Ground and repeating tile grid.
       rect(0,307,W,123,'#09090a');rect(0,307,W,5,'#776b6b');
       for(let x=-((camera*1.2)%40);x<W;x+=40)rect(x,312,1,118,'#383033');
