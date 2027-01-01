@@ -7,6 +7,7 @@ test('home renders the 2D pixel-art world and navigation', async ({page})=>{
   await expect(page.locator('.game-controls')).toHaveCount(0);
   await expect(page.locator('.touch-controls')).toHaveCount(0);
   await expect(page.getByText('WORLD 1 · THE SERVER FORGE')).toBeVisible();
+  await expect(page.getByRole('complementary',{name:'Current quest'})).toBeVisible();
   await expect(page.locator('.game-hud')).toBeVisible();
   await expect(page.locator('.hud-progress')).toBeVisible();
   await expect(page.getByRole('button',{name:/MENU/i})).toBeVisible();
@@ -22,15 +23,8 @@ test('home renders the 2D pixel-art world and navigation', async ({page})=>{
 });
 test('pixel world landmarks navigate by click without movement controls',async({page})=>{
   await page.goto('/');
-  const canvas=page.locator('canvas.pixel-world');
-  await canvas.evaluate(el=>{
-    const r=el.getBoundingClientRect();
-    el.dispatchEvent(new MouseEvent('click',{
-      bubbles:true,
-      clientX:r.left+r.width*(205/960),
-      clientY:r.top+r.height*(286/430)
-    }));
-  });
+  const landmarks=page.getByRole('navigation',{name:'World landmarks'});
+  await landmarks.getByRole('button',{name:'ABOUT'}).click();
   await expect(page).toHaveURL(/\/about$/);
   await expect(page.getByRole('heading',{name:'About Me'})).toBeVisible();
 });
