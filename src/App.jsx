@@ -48,18 +48,43 @@ function PixelWorld({ onNavigate }) {
     const rect=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));};
     const text=(value,x,y,size=10,color='#f1e8e5',align='left')=>{ctx.fillStyle=color;ctx.font=`bold ${size}px monospace`;ctx.textAlign=align;ctx.fillText(value,x,y);ctx.textAlign='left';};
     const drawHero=(x,y,frame,resting)=>{
-      ctx.save(); ctx.translate(Math.round(x),Math.round(y));
-      if(resting){rect(-15,-7,31,9,'#20232b');rect(-12,-12,11,7,'#d9a16d');rect(4,-13,8,7,'#d9a16d');}
-      else {
-        const step=Math.sin(frame)*3;
-        rect(-9,-42,18,17,'#d79a70'); rect(-11,-46,22,8,'#25222a'); rect(-8,-33,16,7,'#1a1b22');
-        rect(-12,-26,24,18,'#a83232'); rect(-10,-24,20,13,'#20242c');
-        rect(-17,-24,6,18,'#d79a70'); rect(11,-24,6,18,'#d79a70');
-        rect(-10,-8,7,10+step,'#262a36'); rect(3,-8,7,10-step,'#262a36');
-        rect(-11,1+step,10,4,'#9d3434'); rect(2,1-step,10,4,'#9d3434');
-        rect(-6,-37,3,3,'#fff'); rect(3,-37,3,3,'#fff');
-        rect(-12,-25,24,2,'#e45b51'); rect(-2,-23,4,10,'#d74b44');
-      }
+      ctx.save();
+      ctx.translate(Math.round(x),Math.round(y));
+      const stride=resting?0:Math.sin(frame)*2.4;
+      const bob=resting?Math.sin(performance.now()/360)*.65:Math.abs(Math.sin(frame))*1.1;
+      ctx.translate(0,-bob);
+      // Ground shadow keeps the explorer anchored to the pixel pavement.
+      ctx.globalAlpha=.38;rect(-13,1,26,3,'#050609');ctx.globalAlpha=1;
+      // Backpack and straps: a small field pack with a brass clasp.
+      rect(-15,-34,7,20,'#49352e');rect(-17,-31,3,12,'#b8794a');
+      rect(-14,-38,6,5,'#76513a');rect(-12,-29,3,8,'#d29a5b');
+      // Legs, cuffs and sturdy boots animate independently for a readable walk.
+      rect(-8,-13,7,12+stride,'#263342');rect(2,-13,7,12-stride,'#303b4b');
+      rect(-9,-3+stride,9,4,'#8e3932');rect(1,-3-stride,10,4,'#8e3932');
+      rect(-10,0+stride,11,4,'#191b22');rect(1,-stride,11,4,'#191b22');
+      rect(-9,0+stride,6,1,'#d29a5b');rect(3,-1-stride,6,1,'#d29a5b');
+      // Coat silhouette with dark outline, warm red panels and a high collar.
+      rect(-13,-34,26,22,'#171b24');rect(-11,-33,22,19,'#a83b35');
+      rect(-8,-32,16,16,'#c34b3e');rect(-3,-32,6,17,'#26313c');
+      rect(-12,-17,24,4,'#202832');rect(-10,-14,20,2,'#d3a15e');
+      rect(-3,-28,2,2,'#f4c879');rect(-3,-22,2,2,'#f4c879');
+      // Arms swing with the stride; leather gloves and sleeve highlights.
+      rect(-17,-32,5,14+stride,'#252c37');rect(12,-32,5,14-stride,'#252c37');
+      rect(-17,-20+stride,5,4,'#d49a70');rect(12,-20-stride,5,4,'#d49a70');
+      rect(-16,-30,3,7,'#d15a49');rect(13,-30,3,7,'#d15a49');
+      // Neck, face and hair are layered to give the tiny sprite a clear silhouette.
+      rect(-5,-39,10,7,'#b87557');rect(-9,-49,18,13,'#17171d');
+      rect(-8,-47,16,11,'#d99b72');rect(-9,-45,3,7,'#b87557');
+      rect(6,-45,3,7,'#b87557');rect(-7,-39,14,3,'#b87557');
+      // Swept dark hair, side fringe and a subtle copper highlight.
+      rect(-10,-51,20,5,'#17171d');rect(-9,-54,15,4,'#24202a');
+      rect(4,-52,7,5,'#17171d');rect(-7,-50,8,3,'#41303a');
+      rect(-5,-46,3,2,'#fff0d5');rect(4,-46,3,2,'#fff0d5');
+      rect(-4,-45,2,2,'#28202a');rect(5,-45,2,2,'#28202a');
+      rect(0,-41,3,1,'#8b4f42');
+      // A short scarf and shoulder pin add a distinctive explorer identity.
+      rect(-8,-36,16,4,'#e0b66f');rect(-2,-33,5,9,'#e0b66f');
+      rect(8,-31,3,3,'#f3d18b');
       ctx.restore();
     };
     const draw=()=>{
