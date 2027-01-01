@@ -19,7 +19,7 @@ test('home renders the 2D pixel-art world and navigation', async ({page})=>{
   await expect(page.getByRole('heading',{name:'Projects'})).toBeVisible();
   await expect(page.getByText('Hydra-Git')).toBeVisible();
   await expect(page.getByText('Clean & Earn')).toBeVisible();
-  await expect(page.getByText('DivyaDrishti')).toBeVisible();
+  await expect(page.getByRole('heading',{name:'DivyaDrishti'})).toBeVisible();
 });
 test('pixel world landmarks navigate by click without movement controls',async({page})=>{
   await page.goto('/');
@@ -109,6 +109,6 @@ test('scrolling travels through the Server Forge world',async({page})=>{
   await page.goto('/');
   const track=page.locator('.world-scroll-track');
   await expect(track).toBeVisible();
-  await track.evaluate(el=>window.scrollTo(0,el.offsetTop+el.offsetHeight*0.55));
+  await track.evaluate(el=>window.scrollTo(0,el.offsetTop+(el.offsetHeight-window.innerHeight)*0.55));
   await expect(page.locator('.hud-progress')).toContainText(/JOURNEY (5[0-9]|[6-9][0-9])%/);
 });
