@@ -107,3 +107,24 @@
   .hud-progress{width: min(168px,47vw)}
   .hud-title{font-size:6px;max-width:150px;line-height:1.6}
 }
+
+
+/* Cinematic quest arrival and original forge-gauntlet interaction. */
+.arrival-actions{position:absolute;z-index:4;top:118px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:9px;padding:9px 11px;background:rgba(12,9,11,.92);border:2px solid #a17b62;box-shadow:4px 4px #080708;white-space:nowrap}
+.arrival-actions>span{font:7px 'Press Start 2P';color:#e7bd7e;margin-right:5px}
+.forge-snap{padding:10px 13px;background:#d8a15b;color:#1b1312;border:2px solid #ffe0a0;box-shadow:3px 3px #5b3027;font:8px 'Press Start 2P';transition:transform .15s,filter .15s}
+.forge-snap:hover{transform:translateY(-2px) scale(1.03);filter:brightness(1.12)}
+.skip-intro{padding:8px 7px;background:transparent;border:1px solid #77605a;color:#d5c5bc;font:7px 'Press Start 2P'}
+.skip-intro:hover{background:#3b2423;color:#fff}
+.party-roles{display:grid;gap:3px;margin-top:3px}
+.party-roles i{font-style:normal;font-size:14px;letter-spacing:.4px;color:#d1b8a5}
+.party-roles i:before{content:'◆ ';font-size:8px;color:#d7a257}
+.game-stage:has(.arrival-actions) .dialogue-box{border-color:#b68a64}
+@media(max-width:850px){.arrival-actions{top:125px}.party-roles{gap:2px}}
+@media(max-width:600px){
+  .arrival-actions{top:132px;max-width:94%;gap:5px;padding:6px 7px;white-space:normal;justify-content:center}
+  .arrival-actions>span{font-size:5px;margin-right:1px;max-width:78px;line-height:1.5}
+  .forge-snap{font-size:6px;padding:8px 7px}
+  .skip-intro{font-size:5px;padding:7px 5px}
+}
+@media(prefers-reduced-motion:reduce){.forge-snap{transition:none}}
