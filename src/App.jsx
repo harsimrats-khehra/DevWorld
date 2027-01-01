@@ -18,6 +18,11 @@ function PixelWorld({ onNavigate }) {
   const [dialogue, setDialogue] = useState('Incoming! Your rocket is approaching the Server Forge...');
   const [progress, setProgress] = useState(0);
   const [scrollProgress, setScrollProgress] = useState(0);
+  const [introMode,setIntroMode]=useState('arrival');
+  const introSkipRef=useRef(false);
+  const snapRef=useRef(false);
+  const launchQuest=()=>{introSkipRef.current=true;snapRef.current=true;setIntroMode('snap');window.setTimeout(()=>setIntroMode('done'),1050);};
+  const skipIntro=()=>{introSkipRef.current=true;snapRef.current=false;setIntroMode('done');setDialogue('Welcome to the Server Forge. Scroll to travel or choose a landmark.');};
   const worldName = 'WORLD 1 · THE SERVER FORGE';
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -65,6 +70,10 @@ function PixelWorld({ onNavigate }) {
       ctx.clearRect(0,0,W,H);
       ctx.save();
       ctx.setTransform(zoom,0,0,zoom,-camera*zoom,verticalOffset);
+      const arrivalElapsed=performance.now()-introStarted;
+      const landingElapsed=arrivalElapsed-2200;
+      const shake=landingElapsed>=0&&landingElapsed<420?(1-landingElapsed/420)*3:0;
+      if(shake>0)ctx.translate(Math.sin(performance.now()/19)*shake,Math.cos(performance.now()/23)*shake*.55);
       // The Server Forge: a storybook RPG environment with warm industrial light.
       const sky=ctx.createLinearGradient(0,0,0,H);
       sky.addColorStop(0,'#17283b');sky.addColorStop(.48,'#344454');sky.addColorStop(.76,'#7b5144');sky.addColorStop(1,'#241b22');
@@ -234,8 +243,7 @@ function PixelWorld({ onNavigate }) {
         }
       });
       // Intro arrival: the explorer rides a small pixel rocket into the forge.
-      const arrivalElapsed=performance.now()-introStarted;
-      if(arrivalElapsed<2500){
+      if(!introSkipRef.current&&arrivalElapsed<2200){
         const t=Math.min(1,arrivalElapsed/2200);
         const ease=1-Math.pow(1-t,3);
         const rx=-112+ease*224;
@@ -265,6 +273,24 @@ function PixelWorld({ onNavigate }) {
         rect(rx-25,ry+14,3,3,'#fff0a4');
         rect(rx-25,ry+20,3,3,'#fff0a4');
       }
+      // Landing dust, impact sparks and a quick ground shockwave.
+      if(!introSkipRef.current&&landingElapsed>=0&&landingElapsed<620){
+        const t=landingElapsed/620;
+        ctx.save();ctx.globalAlpha=1-t;
+        ctx.strokeStyle='#f0c17c';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(112,306,8+t*42,3+t*8,0,0,Math.PI*2);ctx.stroke();
+        for(let p=0;p<14;p++){
+          const side=p%2?1:-1,step=Math.floor(p/2),px=112+side*(10+t*(18+step*5)),py=305-t*(5+(step%4)*7);
+          rect(px,py,step%3===0?5:3,step%2?3:2,p%3===0?'#f5d49a':'#b77b55');
+        }
+        ctx.restore();
+      }
+      // The forge gauntlet interaction triggers a brief screen-wide pixel pulse.
+      if(snapRef.current){
+        const pulse=1-Math.min(1,(performance.now()-introStarted-2200)/1050);
+        ctx.save();ctx.globalAlpha=Math.max(0,pulse)*.28;rect(0,0,W,H,'#ffd18a');ctx.globalAlpha=Math.max(0,pulse);
+        for(let p=0;p<34;p++){const px=(p*173+Math.floor(performance.now()/30)*7)%W,py=(p*71+Math.floor(performance.now()/45)*5)%H;rect(px,py,3+(p%3),3+(p%2),'#ffe6a8');}
+        ctx.restore();
+      }
       // A short pixel-art impact burst marks a successful landmark click.
       if(clickBurst){
         const elapsed=performance.now()-clickBurst.started;
@@ -288,7 +314,7 @@ function PixelWorld({ onNavigate }) {
         } else clickBurst=null;
       }
       // The character is a visual guide; navigation stays scroll-and-click.
-      if(arrivalElapsed>=2500)drawHero(player.x,307,travel*18,false);
+      if(arrivalElapsed>=2200||introSkipRef.current)drawHero(player.x,307,travel*18,false);
       ctx.restore();
       // Keep canvas art clear; the accessible DOM HUD owns title and progress.
       text('SCROLL TO TRAVEL · CLICK TO ENTER',W-76,28,9,'#f2e8e4','right');
@@ -353,7 +379,8 @@ function PixelWorld({ onNavigate }) {
       <div className="quest-objective"><span>OBJECTIVE</span><b>Visit all 5 landmarks</b></div>
       <div className="quest-dots" aria-label={`${progress} of 5 landmarks visited`}>{Array.from({length:5},(_,i)=><i key={i} className={i<progress?'complete':''}/>)}</div>
     </aside>
-    <div className="party-panel"><span>PLAYER 01</span><b>HARSIMRAT</b><small>JAVA · BACKEND · OPEN SOURCE</small></div>
+    <div className="party-panel"><span>PLAYER 01 · PARTY STATUS</span><b>HARSIMRAT</b><small>JAVA · BACKEND · OPEN SOURCE</small><div className="party-roles"><i>BACKEND BUILDER</i><i>OPEN-SOURCE CONTRIBUTOR</i><i>PROJECT MAKER</i></div></div>
+    {introMode!=='done'&&<div className="arrival-actions" aria-label="Intro controls"><span>{introMode==='arrival'?'ARRIVAL IN PROGRESS':'THE FORGE IS YOURS'}</span><button className="forge-snap" onClick={launchQuest}>{introMode==='arrival'?'✦ FORGE THE JOURNEY':'✦ SNAP!'}</button><button className="skip-intro" onClick={skipIntro}>SKIP INTRO ↗</button></div>}
     <div className="dialogue-box" role="status" aria-live="polite"><div className="dialogue-avatar" aria-hidden="true">H</div><div><small>HARSIMRAT</small><p>{dialogue}</p></div><span>▼</span></div>
   </section></div>;
 }
