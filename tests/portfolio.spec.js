@@ -23,8 +23,16 @@ test('home renders the 2D pixel-art world and navigation', async ({page})=>{
 });
 test('pixel world landmarks navigate by click without movement controls',async({page})=>{
   await page.goto('/');
-  const landmarks=page.getByRole('navigation',{name:'World landmarks'});
-  await landmarks.getByRole('button',{name:'ABOUT'}).click();
+  const canvas=page.locator('canvas.pixel-world');
+  await canvas.evaluate(el=>{
+    const r=el.getBoundingClientRect(),zoom=1.55,offset=(430-430*zoom)/2;
+    el.dispatchEvent(new MouseEvent('click',{
+      bubbles:true,
+      clientX:r.left+r.width*(205*zoom/960),
+      clientY:r.top+r.height*((264*zoom+offset)/430)
+    }));
+  });
+  await expect(page.locator('.dialogue-box')).toContainText('You discovered ABOUT. Opening quest...');
   await expect(page).toHaveURL(/\/about$/);
   await expect(page.getByRole('heading',{name:'About Me'})).toBeVisible();
 });
