@@ -100,7 +100,7 @@ test('world landmarks are keyboard-accessible through a dedicated navigation',as
   await expect(landmarks.getByRole('button',{name:'ABOUT'})).toBeVisible();
   await landmarks.getByRole('button',{name:'PROJECTS'}).focus();
   await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(/\\/projects$/);
+  await expect(page).toHaveURL(/\/projects$/);
   await expect(page.getByRole('heading',{name:'Projects'})).toBeVisible();
 });
 
