@@ -21,6 +21,19 @@ test('home renders the 2D pixel-art world and navigation', async ({page})=>{
   await expect(page.getByText('Clean & Earn')).toBeVisible();
   await expect(page.getByRole('heading',{name:'DivyaDrishti'})).toBeVisible();
 });
+test('rocket arrival offers a forge quest interaction and skip',async({page})=>{
+  await page.goto('/');
+  await expect(page.locator('.arrival-actions')).toBeVisible();
+  await expect(page.getByRole('button',{name:/FORGE THE JOURNEY/i})).toBeVisible();
+  await page.getByRole('button',{name:/FORGE THE JOURNEY/i}).click();
+  await expect(page.locator('.arrival-actions')).toHaveCount(0);
+  await expect(page.locator('.dialogue-box')).toContainText(/Welcome|Incoming/);
+  await page.reload();
+  await page.getByRole('button',{name:/SKIP INTRO/i}).click();
+  await expect(page.locator('.arrival-actions')).toHaveCount(0);
+  await expect(page.locator('.dialogue-box')).toContainText('Welcome to the Server Forge');
+});
+
 test('pixel world landmarks navigate by click without movement controls',async({page})=>{
   await page.goto('/');
   const canvas=page.locator('canvas.pixel-world');
