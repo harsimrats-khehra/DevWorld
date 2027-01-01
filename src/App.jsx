@@ -35,7 +35,7 @@ function PixelWorld({ onNavigate }) {
     const stars = Array.from({length:130},(_,i)=>({x:(i*173)%W,y:(i*83)%245,s:i%9===0?3:2,a:.35+(i%5)*.12}));
     const buildings = Array.from({length:26},(_,i)=>({x:i*42-5,w:28+(i%4)*8,h:65+(i*37)%145,shade:i%3}));
     let raf=0, camera=0, near=-1, hovered=-1, travel=0, lastScrollFocus=-1, completed=new Set();
-    const zoom=1.32;
+    const zoom=1.55;
     let verticalOffset=0;
 
     const rect=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));};
@@ -274,6 +274,14 @@ function PixelWorld({ onNavigate }) {
     <canvas ref={canvasRef} className="pixel-world" aria-label="Server Forge pixel-art portfolio world. Scroll the page or click a landmark to explore."/>
     <nav className="world-destinations" aria-label="World landmarks">{worldDestinations.map(([label,path])=><button key={path} onClick={()=>onNavigate(path)}>{label}<ChevronRight size={12}/></button>)}</nav>
     <div className="game-hud"><div className="hud-title">{worldName}</div><div className="hud-progress"><span>JOURNEY {scrollProgress}%</span><i><b style={{width:`${scrollProgress}%`}}/></i><span>{progress}/5 LANDMARKS VISITED</span></div></div>
+    <aside className="quest-panel" aria-label="Current quest">
+      <div className="quest-panel-top"><span>MAIN QUEST</span><b>01 / 01</b></div>
+      <h2>EXPLORE THE SERVER FORGE</h2>
+      <p>Discover the people, projects and milestones behind this world.</p>
+      <div className="quest-objective"><span>OBJECTIVE</span><b>Visit all 5 landmarks</b></div>
+      <div className="quest-dots" aria-label={`${progress} of 5 landmarks visited`}>{Array.from({length:5},(_,i)=><i key={i} className={i<progress?'complete':''}/>)}</div>
+    </aside>
+    <div className="party-panel"><span>PLAYER 01</span><b>HARSIMRAT</b><small>JAVA · BACKEND · OPEN SOURCE</small></div>
     <div className="dialogue-box" role="status" aria-live="polite"><div className="dialogue-avatar" aria-hidden="true">H</div><div><small>HARSIMRAT</small><p>{dialogue}</p></div><span>▼</span></div>
   </section></div>;
 }
