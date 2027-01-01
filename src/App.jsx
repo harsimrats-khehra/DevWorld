@@ -34,7 +34,7 @@ function PixelWorld({ onNavigate }) {
     ];
     const stars = Array.from({length:130},(_,i)=>({x:(i*173)%W,y:(i*83)%245,s:i%9===0?3:2,a:.35+(i%5)*.12}));
     const buildings = Array.from({length:26},(_,i)=>({x:i*42-5,w:28+(i%4)*8,h:65+(i*37)%145,shade:i%3}));
-    let raf=0, camera=0, near=-1, hovered=-1, travel=0, lastScrollFocus=-1, completed=new Set();
+    let raf=0, camera=0, near=-1, hovered=-1, travel=0, lastScrollFocus=-1, completed=new Set(), clickBurst=null, clickTimer=0;
     const zoom=1.55;
     let verticalOffset=0;
 
@@ -225,6 +225,28 @@ function PixelWorld({ onNavigate }) {
           rect(x-35,301,70,2,glow);
         }
       });
+      // A short pixel-art impact burst marks a successful landmark click.
+      if(clickBurst){
+        const elapsed=performance.now()-clickBurst.started;
+        if(elapsed<520){
+          const t=elapsed/520;
+          ctx.save();
+          ctx.globalAlpha=1-t;
+          ctx.strokeStyle='#ffe0a0';ctx.lineWidth=2;
+          ctx.beginPath();ctx.arc(clickBurst.x,clickBurst.y,8+t*42,0,Math.PI*2);ctx.stroke();
+          ctx.strokeStyle='#d88b52';ctx.lineWidth=1;
+          ctx.beginPath();ctx.arc(clickBurst.x,clickBurst.y,4+t*27,0,Math.PI*2);ctx.stroke();
+          for(let p=0;p<12;p++){
+            const angle=(Math.PI*2*p)/12;
+            const distance=12+t*(28+(p%3)*8);
+            const size=p%3===0?5:3;
+            rect(clickBurst.x+Math.cos(angle)*distance-size/2,clickBurst.y+Math.sin(angle)*distance-size/2,size,size,p%2?'#ffe0a0':'#e58b4e');
+          }
+          ctx.font='bold 9px monospace';ctx.textAlign='center';ctx.fillStyle='#fff0c8';
+          ctx.fillText('QUEST FOUND',clickBurst.x,clickBurst.y-30-t*13);ctx.textAlign='left';
+          ctx.restore();
+        } else clickBurst=null;
+      }
       // The character is a visual guide; navigation stays scroll-and-click.
       drawHero(player.x,307,travel*18,false);
       ctx.restore();
@@ -242,7 +264,15 @@ function PixelWorld({ onNavigate }) {
     };
     const onMove=(e)=>{hovered=markerAt(e);canvas.style.cursor=hovered>=0?'pointer':'default';};
     const onLeave=()=>{hovered=-1;canvas.style.cursor='default';};
-    const onClick=(e)=>{const o=markerAt(e);if(o>=0){near=o;interact();}};
+    const onClick=(e)=>{
+      const o=markerAt(e);
+      if(o<0)return;
+      if(clickTimer)window.clearTimeout(clickTimer);
+      near=o;
+      clickBurst={x:objects[o].x,y:264,started:performance.now()};
+      setDialogue(`You discovered ${objects[o].label}. Opening quest...`);
+      clickTimer=window.setTimeout(()=>{interact();clickTimer=0;},420);
+    };
     const updateTravel=()=>{
       const track=trackRef.current;
       if(!track)return;
@@ -262,6 +292,7 @@ function PixelWorld({ onNavigate }) {
     raf=requestAnimationFrame(draw);
     return()=>{
       cancelAnimationFrame(raf);
+      if(clickTimer)window.clearTimeout(clickTimer);
       window.removeEventListener('scroll',updateTravel);
       window.removeEventListener('resize',updateTravel);
       canvas.removeEventListener('mousemove',onMove);
