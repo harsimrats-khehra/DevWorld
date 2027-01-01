@@ -15,7 +15,7 @@ const worldDestinations = [
 function PixelWorld({ onNavigate }) {
   const canvasRef = useRef(null);
   const trackRef = useRef(null);
-  const [dialogue, setDialogue] = useState('Welcome to DevWorld. Scroll to explore the portfolio or click a landmark.');
+  const [dialogue, setDialogue] = useState('Incoming! Your rocket is approaching the Server Forge...');
   const [progress, setProgress] = useState(0);
   const [scrollProgress, setScrollProgress] = useState(0);
   const worldName = 'WORLD 1 · THE SERVER FORGE';
@@ -34,7 +34,8 @@ function PixelWorld({ onNavigate }) {
     ];
     const stars = Array.from({length:130},(_,i)=>({x:(i*173)%W,y:(i*83)%245,s:i%9===0?3:2,a:.35+(i%5)*.12}));
     const buildings = Array.from({length:26},(_,i)=>({x:i*42-5,w:28+(i%4)*8,h:65+(i*37)%145,shade:i%3}));
-    let raf=0, camera=0, near=-1, hovered=-1, travel=0, lastScrollFocus=-1, completed=new Set(), clickBurst=null, clickTimer=0;
+    let raf=0, camera=0, near=-1, hovered=-1, travel=0, lastScrollFocus=-1, completed=new Set(), clickBurst=null, clickTimer=0, introTimer=0;
+    const introStarted=performance.now();
     const zoom=1.55;
     let verticalOffset=0;
 
@@ -232,6 +233,38 @@ function PixelWorld({ onNavigate }) {
           rect(x-35,301,70,2,glow);
         }
       });
+      // Intro arrival: the explorer rides a small pixel rocket into the forge.
+      const arrivalElapsed=performance.now()-introStarted;
+      if(arrivalElapsed<2500){
+        const t=Math.min(1,arrivalElapsed/2200);
+        const ease=1-Math.pow(1-t,3);
+        const rx=-112+ease*224;
+        const ry=205-Math.sin(t*Math.PI)*12+ease*48;
+        // Flickering exhaust and drifting sparks.
+        const flame=9+(Math.sin(arrivalElapsed/45)+1)*5;
+        rect(rx-51,ry+11,flame,8,'#e65c3d');
+        rect(rx-45-flame*.45,ry+13,flame*.65,4,'#ffd078');
+        rect(rx-62,ry+8,4,3,'#ffe3a0');
+        rect(rx-69,ry+19,3,3,'#e58b4e');
+        // Rocket fins, fuselage and pointed nose.
+        rect(rx-42,ry+7,67,22,'#c8cbd0');
+        rect(rx-31,ry+3,45,4,'#f0f0e9');
+        rect(rx+25,ry+11,12,14,'#e8e7df');
+        rect(rx+37,ry+14,7,8,'#f3bd69');
+        rect(rx-36,ry+27,13,9,'#a83b32');
+        rect(rx+7,ry+27,13,9,'#a83b32');
+        rect(rx-20,ry+10,18,15,'#6b9fb4');
+        rect(rx-17,ry+12,12,10,'#bce3e8');
+        rect(rx-10,ry+2,16,5,'#d79a70');
+        rect(rx-12,ry-2,18,6,'#25222a');
+        rect(rx-9,ry+8,14,12,'#a83232');
+        rect(rx-7,ry+9,3,3,'#fff');
+        rect(rx+1,ry+9,3,3,'#fff');
+        rect(rx-7,ry+20,5,7,'#262a36');
+        rect(rx+1,ry+20,5,7,'#262a36');
+        rect(rx-25,ry+14,3,3,'#fff0a4');
+        rect(rx-25,ry+20,3,3,'#fff0a4');
+      }
       // A short pixel-art impact burst marks a successful landmark click.
       if(clickBurst){
         const elapsed=performance.now()-clickBurst.started;
@@ -255,14 +288,13 @@ function PixelWorld({ onNavigate }) {
         } else clickBurst=null;
       }
       // The character is a visual guide; navigation stays scroll-and-click.
-      drawHero(player.x,307,travel*18,false);
+      if(arrivalElapsed>=2500)drawHero(player.x,307,travel*18,false);
       ctx.restore();
       // Keep canvas art clear; the accessible DOM HUD owns title and progress.
       text('SCROLL TO TRAVEL · CLICK TO ENTER',W-76,28,9,'#f2e8e4','right');
       rect(0,0,W,3,'#241b1d');
       raf=requestAnimationFrame(draw);
     };
-    const interact=()=>{if(near<0){setDialogue('Scroll through the world or click a landmark to explore.');return;}const o=objects[near];completed.add(near);setProgress(completed.size);setDialogue(o.message);onNavigate(o.path);};
     const markerAt=(e)=>{
       const r=canvas.getBoundingClientRect();
       const x=(e.clientX-r.left)/r.width*W/zoom+camera;
@@ -278,7 +310,7 @@ function PixelWorld({ onNavigate }) {
       near=o;
       clickBurst={x:objects[o].x,y:264,started:performance.now()};
       setDialogue(`You discovered ${objects[o].label}. Opening quest...`);
-      clickTimer=window.setTimeout(()=>{interact();clickTimer=0;},420);
+      clickTimer=window.setTimeout(()=>{const destination=objects[o];completed.add(o);setProgress(completed.size);setDialogue(destination.message);onNavigate(destination.path);clickTimer=0;},420);
     };
     const updateTravel=()=>{
       const track=trackRef.current;
@@ -293,6 +325,7 @@ function PixelWorld({ onNavigate }) {
     window.addEventListener('scroll',updateTravel,{passive:true});
     window.addEventListener('resize',updateTravel);
     updateTravel();
+    introTimer=window.setTimeout(()=>setDialogue('Welcome to DevWorld. Scroll to explore the portfolio or click a landmark.'),2500);
     canvas.addEventListener('mousemove',onMove);
     canvas.addEventListener('mouseleave',onLeave);
     canvas.addEventListener('click',onClick);
@@ -300,6 +333,7 @@ function PixelWorld({ onNavigate }) {
     return()=>{
       cancelAnimationFrame(raf);
       if(clickTimer)window.clearTimeout(clickTimer);
+      if(introTimer)window.clearTimeout(introTimer);
       window.removeEventListener('scroll',updateTravel);
       window.removeEventListener('resize',updateTravel);
       canvas.removeEventListener('mousemove',onMove);
@@ -309,7 +343,7 @@ function PixelWorld({ onNavigate }) {
   },[onNavigate]);
 
   return <div className="world-scroll-track" ref={trackRef}><section className="game-stage" aria-label="2D pixel-art portfolio world">
-    <canvas ref={canvasRef} className="pixel-world" aria-label="Server Forge pixel-art portfolio world. Scroll the page or click a landmark to explore."/>
+    <canvas ref={canvasRef} className="pixel-world" aria-label="Server Forge pixel-art portfolio world with a rocket arrival animation. Scroll the page or click a landmark to explore."/>
     <nav className="world-destinations" aria-label="World landmarks">{worldDestinations.map(([label,path])=><button key={path} onClick={()=>onNavigate(path)}>{label}<ChevronRight size={12}/></button>)}</nav>
     <div className="game-hud"><div className="hud-title">{worldName}</div><div className="hud-progress"><span>JOURNEY {scrollProgress}%</span><i><b style={{width:`${scrollProgress}%`}}/></i><span>{progress}/5 LANDMARKS VISITED</span></div></div>
     <aside className="quest-panel" aria-label="Current quest">
