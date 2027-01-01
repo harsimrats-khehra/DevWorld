@@ -41,7 +41,7 @@ function PixelWorld({ onNavigate }) {
     const stars = Array.from({length:130},(_,i)=>({x:(i*173)%W,y:(i*83)%245,s:i%9===0?3:2,a:.35+(i%5)*.12}));
     const buildings = Array.from({length:26},(_,i)=>({x:i*42-5,w:28+(i%4)*8,h:65+(i*37)%145,shade:i%3}));
     let raf=0, camera=0, near=-1, hovered=-1, travel=0, lastScrollFocus=-1, completed=new Set(), clickBurst=null, clickTimer=0, introTimer=0;
-    const introStarted=performance.now();
+    let introStarted=0;
     const zoom=1.55;
     let verticalOffset=0;
 
@@ -71,7 +71,7 @@ function PixelWorld({ onNavigate }) {
       ctx.clearRect(0,0,W,H);
       ctx.save();
       ctx.setTransform(zoom,0,0,zoom,-camera*zoom,verticalOffset);
-      const arrivalElapsed=performance.now()-introStarted;
+      const arrivalElapsed=introStarted?performance.now()-introStarted:-1;
       const landingElapsed=arrivalElapsed-2200;
       const shake=landingElapsed>=0&&landingElapsed<420?(1-landingElapsed/420)*3:0;
       if(shake>0)ctx.translate(Math.sin(performance.now()/19)*shake,Math.cos(performance.now()/23)*shake*.55);
@@ -244,7 +244,7 @@ function PixelWorld({ onNavigate }) {
         }
       });
       // Intro arrival: the explorer rides a small pixel rocket into the forge.
-      if(!introSkipRef.current&&arrivalElapsed<2200){
+      if(!introSkipRef.current&&arrivalElapsed>=0&&arrivalElapsed<2200){
         const t=Math.min(1,arrivalElapsed/2200);
         const ease=1-Math.pow(1-t,3);
         const rx=-112+ease*224;
@@ -343,6 +343,7 @@ function PixelWorld({ onNavigate }) {
       const track=trackRef.current;
       if(!track)return;
       const bounds=track.getBoundingClientRect();
+      if(!introStarted&&bounds.top<window.innerHeight*.45){introStarted=performance.now();setDialogue('Incoming! Your rocket is approaching the Server Forge...');introTimer=window.setTimeout(()=>setDialogue('Welcome to DevWorld. Scroll to explore the portfolio or click a landmark.'),2500);}
       const range=Math.max(1,bounds.height-window.innerHeight);
       travel=Math.min(1,Math.max(0,-bounds.top/range));
       const focus=travel>0.015?objects.reduce((best,o,i)=>Math.abs(o.x-(112+travel*760))<Math.abs(objects[best].x-(112+travel*760))?i:best,0):-1;
@@ -352,7 +353,6 @@ function PixelWorld({ onNavigate }) {
     window.addEventListener('scroll',updateTravel,{passive:true});
     window.addEventListener('resize',updateTravel);
     updateTravel();
-    introTimer=window.setTimeout(()=>setDialogue('Welcome to DevWorld. Scroll to explore the portfolio or click a landmark.'),2500);
     canvas.addEventListener('mousemove',onMove);
     canvas.addEventListener('mouseleave',onLeave);
     canvas.addEventListener('click',onClick);
