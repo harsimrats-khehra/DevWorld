@@ -35,6 +35,8 @@ function PixelWorld({ onNavigate }) {
     const stars = Array.from({length:130},(_,i)=>({x:(i*173)%W,y:(i*83)%245,s:i%9===0?3:2,a:.35+(i%5)*.12}));
     const buildings = Array.from({length:26},(_,i)=>({x:i*42-5,w:28+(i%4)*8,h:65+(i*37)%145,shade:i%3}));
     let raf=0, camera=0, near=-1, hovered=-1, travel=0, lastScrollFocus=-1, completed=new Set();
+    const zoom=1.32;
+    let verticalOffset=0;
 
     const rect=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));};
     const text=(value,x,y,size=10,color='#f1e8e5',align='left')=>{ctx.fillStyle=color;ctx.font=`bold ${size}px monospace`;ctx.textAlign=align;ctx.fillText(value,x,y);ctx.textAlign='left';};
@@ -54,10 +56,14 @@ function PixelWorld({ onNavigate }) {
       ctx.restore();
     };
     const draw=()=>{
-      camera=0;
-      const scrollFocus=travel>0.015?objects.reduce((best,o,i)=>Math.abs(o.x-(112+travel*760))<Math.abs(objects[best].x-(112+travel*760))?i:best,0):-1;
+      player.x=112+travel*760;
+      camera=Math.max(0,Math.min(W-W/zoom,player.x-W/(2*zoom)));
+      verticalOffset=(H-H*zoom)/2;
+      const scrollFocus=travel>0.015?objects.reduce((best,o,i)=>Math.abs(o.x-player.x)<Math.abs(objects[best].x-player.x)?i:best,0):-1;
       near=scrollFocus;
       ctx.clearRect(0,0,W,H);
+      ctx.save();
+      ctx.setTransform(zoom,0,0,zoom,-camera*zoom,verticalOffset);
       // The Server Forge: a storybook RPG environment with warm industrial light.
       const sky=ctx.createLinearGradient(0,0,0,H);
       sky.addColorStop(0,'#17283b');sky.addColorStop(.48,'#344454');sky.addColorStop(.76,'#7b5144');sky.addColorStop(1,'#241b22');
@@ -159,7 +165,7 @@ function PixelWorld({ onNavigate }) {
       }
       // Five distinct destinations, each built as a small landmark in the forge town.
       objects.forEach((o,i)=>{
-        const x=o.x-camera;
+        const x=o.x;
         if(x<-70||x>W+70)return;
         const active=hovered===i||scrollFocus===i;
         const glow=active?'#fff0c8':o.color;
@@ -220,8 +226,8 @@ function PixelWorld({ onNavigate }) {
         }
       });
       // The character is a visual guide; navigation stays scroll-and-click.
-      player.x=112+travel*760;
-      drawHero(player.x-camera,307,travel*18,false);
+      drawHero(player.x,307,travel*18,false);
+      ctx.restore();
       // Keep canvas art clear; the accessible DOM HUD owns title and progress.
       text('SCROLL TO TRAVEL · CLICK TO ENTER',W-76,28,9,'#f2e8e4','right');
       rect(0,0,W,3,'#241b1d');
@@ -230,8 +236,8 @@ function PixelWorld({ onNavigate }) {
     const interact=()=>{if(near<0){setDialogue('Scroll through the world or click a landmark to explore.');return;}const o=objects[near];completed.add(near);setProgress(completed.size);setDialogue(o.message);onNavigate(o.path);};
     const markerAt=(e)=>{
       const r=canvas.getBoundingClientRect();
-      const x=(e.clientX-r.left)/r.width*W+camera;
-      const y=(e.clientY-r.top)/r.height*H;
+      const x=(e.clientX-r.left)/r.width*W/zoom+camera;
+      const y=((e.clientY-r.top)/r.height*H-verticalOffset)/zoom;
       return y>=214&&y<=330?objects.findIndex(v=>Math.abs(v.x-x)<39):-1;
     };
     const onMove=(e)=>{hovered=markerAt(e);canvas.style.cursor=hovered>=0?'pointer':'default';};
