@@ -63,8 +63,8 @@
 
 /* Scroll-driven RPG journey: the world stays in view while the explorer travels. */
 .world-scroll-track{position:relative;height:225vh;min-height:1500px}
-.world-scroll-track .game-stage{position:sticky;top:76px;height:min(68vh,560px);min-height:390px;margin-bottom:0}
+.world-scroll-track .game-stage{position:sticky;top:76px;height:min(calc(100vh - 150px),820px);min-height:500px;margin-bottom:0}
 .hud-progress{display:grid;gap:5px}
 .hud-progress>span:first-child{color:#f0c47d}
-@media(max-width:850px){.world-scroll-track{height:220vh;min-height:1350px}.world-scroll-track .game-stage{top:58px;height:58vh;min-height:370px}}
-@media(max-width:600px){.world-scroll-track{height:210vh;min-height:1250px}.world-scroll-track .game-stage{top:52px;height:58vh;min-height:390px}.hud-progress{gap:4px}.hud-progress>span{font-size:6px}.world-destinations{bottom:78px}}
+@media(max-width:850px){.world-scroll-track{height:220vh;min-height:1350px}.world-scroll-track .game-stage{top:58px;height:calc(100vh - 126px);min-height:440px;max-height:700px}}
+@media(max-width:600px){.world-scroll-track{height:210vh;min-height:1250px}.world-scroll-track .game-stage{top:52px;height:calc(100svh - 112px);min-height:420px;max-height:660px}.hud-progress{gap:4px}.hud-progress>span{font-size:6px}.world-destinations{bottom:78px}}
