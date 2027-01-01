@@ -23,6 +23,10 @@ test('home renders the 2D pixel-art world and navigation', async ({page})=>{
 });
 test('rocket arrival offers a forge quest interaction and skip',async({page})=>{
   await page.goto('/');
+  await expect(page.getByRole('heading',{name:'Harsimrat Singh Khehra'})).toBeVisible();
+  await expect(page.locator('.intro-stats')).toContainText('07');
+  await page.locator('.world-scroll-track').evaluate(el=>window.scrollTo(0,el.offsetTop));
+  await expect(page.locator('.dialogue-box')).toContainText('Incoming! Your rocket is approaching the Server Forge...');
   await expect(page.locator('.arrival-actions')).toBeVisible();
   await expect(page.getByRole('button',{name:/FORGE THE JOURNEY/i})).toBeVisible();
   await page.getByRole('button',{name:/FORGE THE JOURNEY/i}).click();
