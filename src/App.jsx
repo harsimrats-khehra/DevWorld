@@ -68,6 +68,13 @@ function PixelWorld({ onNavigate }) {
       const sky=ctx.createLinearGradient(0,0,0,H);
       sky.addColorStop(0,'#17283b');sky.addColorStop(.48,'#344454');sky.addColorStop(.76,'#7b5144');sky.addColorStop(1,'#241b22');
       ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+      // Tiny, gently twinkling pixels add depth to the night sky.
+      const skyTime=performance.now()/900;
+      stars.forEach((star,i)=>{
+        ctx.globalAlpha=star.a*(.62+.38*Math.sin(skyTime+i));
+        rect(star.x,star.y,star.s,star.s,'#d9dbe0');
+      });
+      ctx.globalAlpha=1;
       // Broad dusk glow behind the forge.
       const forgeGlow=ctx.createRadialGradient(490,238,10,490,238,330);
       forgeGlow.addColorStop(0,'rgba(246,137,67,.30)');forgeGlow.addColorStop(1,'rgba(246,137,67,0)');
