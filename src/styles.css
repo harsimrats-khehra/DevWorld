@@ -128,3 +128,23 @@
   .skip-intro{font-size:5px;padding:7px 5px}
 }
 @media(prefers-reduced-motion:reduce){.forge-snap{transition:none}}
+
+
+/* Title-screen profile panel leads naturally into the playable world. */
+.home-intro{padding-top:76px;padding-bottom:46px}
+.intro-stats{display:flex;justify-content:center;gap:0;width:min(510px,100%);margin:26px auto 0;border:2px solid #574345;background:rgba(17,12,14,.84);box-shadow:4px 4px #000}
+.intro-stats>div{display:grid;gap:6px;flex:1;padding:12px 8px;border-right:1px solid #574345}
+.intro-stats>div:last-child{border-right:0}
+.intro-stats b{font:17px 'Press Start 2P';color:#e9b56b}
+.intro-stats span{font:8px 'Press Start 2P';color:#c4b6b4}
+.scroll-launch-cue{display:flex;justify-content:center;align-items:center;gap:13px;margin-top:30px;color:#e0b36e;font:9px 'Press Start 2P';letter-spacing:1px;animation:launch-bob 1.6s ease-in-out infinite}
+.scroll-launch-cue span{font:19px 'VT323';color:#f2d39b}
+@keyframes launch-bob{0%,100%{transform:translateY(0);opacity:.7}50%{transform:translateY(5px);opacity:1}}
+@media(max-width:600px){
+  .home-intro{padding:48px 18px 30px}
+  .intro-stats{margin-top:19px}
+  .intro-stats b{font-size:13px}
+  .intro-stats span{font-size:6px}
+  .scroll-launch-cue{margin-top:22px;font-size:7px}
+}
+@media(prefers-reduced-motion:reduce){.scroll-launch-cue{animation:none}}
