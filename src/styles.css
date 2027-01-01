@@ -68,3 +68,42 @@
 .hud-progress>span:first-child{color:#f0c47d}
 @media(max-width:850px){.world-scroll-track{height:220vh;min-height:1350px}.world-scroll-track .game-stage{top:58px;height:calc(100vh - 126px);min-height:440px;max-height:700px}}
 @media(max-width:600px){.world-scroll-track{height:210vh;min-height:1250px}.world-scroll-track .game-stage{top:52px;height:calc(100svh - 112px);min-height:420px;max-height:660px}.hud-progress{gap:4px}.hud-progress>span{font-size:6px}.world-destinations{bottom:78px}}
+
+
+/* Stronger reference-inspired RPG framing for the Server Forge. */
+.world-scroll-track .game-stage{height:min(76vh,680px);min-height:520px}
+.quest-panel{position:absolute;z-index:2;top:20px;right:max(4vw,20px);width:min(285px,30vw);padding:13px 15px 12px;background:rgba(12,10,13,.94);border:2px solid #89716b;box-shadow:5px 5px #080708;color:#f0e7e2;pointer-events:none}
+.quest-panel:before{content:"";position:absolute;inset:4px;border:1px solid rgba(220,170,112,.35);pointer-events:none}
+.quest-panel-top{display:flex;justify-content:space-between;gap:10px;color:#d8a45e;font:8px 'Press Start 2P';letter-spacing:.5px}
+.quest-panel-top b{color:#a99a95;font-weight:400}
+.quest-panel h2{position:relative;margin:13px 0 8px;font:10px/1.7 'Press Start 2P';color:#fff0d8}
+.quest-panel p{position:relative;margin:0 0 12px;color:#c9bdb8;font-size:19px;line-height:1.12}
+.quest-objective{position:relative;display:flex;justify-content:space-between;gap:8px;padding-top:9px;border-top:1px solid #574342;font-size:17px}
+.quest-objective span{color:#d8a45e}
+.quest-objective b{color:#f1e9e4;font-weight:400}
+.quest-dots{position:relative;display:flex;gap:5px;margin-top:9px}
+.quest-dots i{height:5px;flex:1;background:#493c3d;border:1px solid #79605a}
+.quest-dots i.complete{background:#d7a257;border-color:#f4d18b;box-shadow:0 0 7px #d7a257}
+.party-panel{position:absolute;z-index:2;left:max(4vw,20px);bottom:96px;display:grid;gap:5px;min-width:190px;padding:9px 12px;background:rgba(12,10,13,.88);border-left:3px solid #c78b52;box-shadow:3px 3px #080708;pointer-events:none}
+.party-panel span{font:7px 'Press Start 2P';color:#d8a45e}
+.party-panel b{font:9px 'Press Start 2P';color:#f4e9df}
+.party-panel small{font-size:16px;color:#b5a6a1;letter-spacing:.5px}
+@media(max-width:850px){
+  .world-scroll-track .game-stage{height:calc(100svh - 126px);min-height:440px;max-height:700px}
+  .quest-panel{top:14px;right:14px;width:min(245px,34vw)}
+  .party-panel{bottom:94px}
+}
+@media(max-width:600px){
+  .world-scroll-track .game-stage{height:calc(100svh - 112px);min-height:420px;max-height:660px}
+  .quest-panel{top:14px;right:12px;width: min(154px,43vw);padding:8px 9px}
+  .quest-panel-top{font-size:6px}
+  .quest-panel h2{font-size:7px;line-height:1.5;margin:8px 0 5px}
+  .quest-panel p{font-size:15px;line-height:1.05;margin-bottom:7px}
+  .quest-objective{font-size:14px;gap:4px;padding-top:6px}
+  .quest-dots{gap:3px;margin-top:6px}
+  .quest-dots i{height:4px}
+  .party-panel{display:none}
+  .game-hud{left:10px;top:12px}
+  .hud-progress{width: min(168px,47vw)}
+  .hud-title{font-size:6px;max-width:150px;line-height:1.6}
+}
