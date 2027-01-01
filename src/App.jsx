@@ -21,7 +21,8 @@ function PixelWorld({ onNavigate }) {
   const [introMode,setIntroMode]=useState('arrival');
   const introSkipRef=useRef(false);
   const snapRef=useRef(false);
-  const launchQuest=()=>{introSkipRef.current=true;snapRef.current=true;setIntroMode('snap');window.setTimeout(()=>setIntroMode('done'),1050);};
+  const snapStartedRef=useRef(0);
+  const launchQuest=()=>{introSkipRef.current=true;snapRef.current=true;snapStartedRef.current=performance.now();setIntroMode('snap');window.setTimeout(()=>{snapRef.current=false;setIntroMode('done');},1050);};
   const skipIntro=()=>{introSkipRef.current=true;snapRef.current=false;setIntroMode('done');setDialogue('Welcome to the Server Forge. Scroll to travel or choose a landmark.');};
   const worldName = 'WORLD 1 · THE SERVER FORGE';
   useEffect(() => {
@@ -286,7 +287,7 @@ function PixelWorld({ onNavigate }) {
       }
       // The forge gauntlet interaction triggers a brief screen-wide pixel pulse.
       if(snapRef.current){
-        const pulse=1-Math.min(1,(performance.now()-introStarted-2200)/1050);
+        const pulse=1-Math.min(1,(performance.now()-snapStartedRef.current)/1050);
         ctx.save();ctx.globalAlpha=Math.max(0,pulse)*.28;rect(0,0,W,H,'#ffd18a');ctx.globalAlpha=Math.max(0,pulse);
         for(let p=0;p<34;p++){const px=(p*173+Math.floor(performance.now()/30)*7)%W,py=(p*71+Math.floor(performance.now()/45)*5)%H;rect(px,py,3+(p%3),3+(p%2),'#ffe6a8');}
         ctx.restore();
