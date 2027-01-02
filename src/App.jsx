@@ -130,6 +130,13 @@ function PixelWorld({ onNavigate }) {
       const forgeGlow=ctx.createRadialGradient(490,238,10,490,238,330);
       forgeGlow.addColorStop(0,'rgba(246,137,67,.30)');forgeGlow.addColorStop(1,'rgba(246,137,67,0)');
       ctx.fillStyle=forgeGlow;ctx.fillRect(140,30,700,300);
+      // Each chapter gets its own subtle light signature as the explorer arrives.
+      const chapter=objects[scrollFocus];
+      const chapterGlow=ctx.createRadialGradient(chapter.x,264,4,chapter.x,264,112);
+      chapterGlow.addColorStop(0,chapter.color+'55');
+      chapterGlow.addColorStop(.48,chapter.color+'18');
+      chapterGlow.addColorStop(1,chapter.color+'00');
+      ctx.fillStyle=chapterGlow;ctx.fillRect(chapter.x-115,150,230,180);
       // Pixel clouds and distant mountain ridges.
       for(let i=0;i<8;i++){
         const x=(i*137+34)%W,y=65+(i*31)%90,w=46+(i%3)*18;
