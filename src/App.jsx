@@ -18,6 +18,7 @@ function PixelWorld({ onNavigate }) {
   const [dialogue, setDialogue] = useState('Incoming! Your rocket is approaching the Server Forge...');
   const [progress, setProgress] = useState(0);
   const [scrollProgress, setScrollProgress] = useState(0);
+  const [currentLandmark, setCurrentLandmark] = useState(0);
   const [introMode,setIntroMode]=useState('arrival');
   const introSkipRef=useRef(false);
   const snapRef=useRef(false);
@@ -40,7 +41,7 @@ function PixelWorld({ onNavigate }) {
     ];
     const stars = Array.from({length:130},(_,i)=>({x:(i*173)%W,y:(i*83)%245,s:i%9===0?3:2,a:.35+(i%5)*.12}));
     const buildings = Array.from({length:26},(_,i)=>({x:i*42-5,w:28+(i%4)*8,h:65+(i*37)%145,shade:i%3}));
-    let raf=0, camera=0, near=-1, hovered=-1, travel=0, displayTravel=0, lastDisplayTravel=0, walkPhase=0, lastScrollFocus=-1, completed=new Set(), clickBurst=null, clickTimer=0, introTimer=0;
+    let raf=0, camera=0, near=-1, hovered=-1, travel=0, displayTravel=0, walkPhase=0, lastArea=-1, lastScrollFocus=-1, completed=new Set(), clickBurst=null, clickTimer=0, introTimer=0;
     let introStarted=0;
     const zoom=1.55;
     let verticalOffset=0;
@@ -95,12 +96,12 @@ function PixelWorld({ onNavigate }) {
       const travelDelta=Math.abs(displayTravel-previousDisplayTravel);
       walkPhase+=travelDelta*1150;
       const isMoving=travelDelta>.00008;
-      lastDisplayTravel=displayTravel;
       player.x=112+displayTravel*760;
       camera=Math.max(0,Math.min(W-W/zoom,player.x-W/(2*zoom)));
       verticalOffset=(H-H*zoom)/2;
       const scrollFocus=objects.reduce((best,o,i)=>Math.abs(o.x-player.x)<Math.abs(objects[best].x-player.x)?i:best,0);
       near=scrollFocus;
+      if(scrollFocus!==lastArea){lastArea=scrollFocus;setCurrentLandmark(scrollFocus);}
       ctx.clearRect(0,0,W,H);
       ctx.save();
       ctx.setTransform(zoom,0,0,zoom,-camera*zoom,verticalOffset);
@@ -406,6 +407,7 @@ function PixelWorld({ onNavigate }) {
 
   return <div className="world-scroll-track" ref={trackRef}><section className="game-stage" aria-label="2D pixel-art portfolio world">
     <canvas ref={canvasRef} className="pixel-world" aria-label="Server Forge pixel-art portfolio world with a rocket arrival animation. Scroll the page or click a landmark to explore."/>
+    <div className="area-indicator" aria-live="polite"><span>YOU ARRIVED AT</span><b>{String(currentLandmark+1).padStart(2,'0')} / 05 · {worldDestinations[currentLandmark][0]}</b></div>
     <nav className="world-destinations" aria-label="World landmarks">{worldDestinations.map(([label,path])=><button key={path} onClick={()=>onNavigate(path)}>{label}<ChevronRight size={12}/></button>)}</nav>
     <div className="game-hud"><div className="hud-title">{worldName}</div><div className="hud-progress"><span>JOURNEY {scrollProgress}%</span><i><b style={{width:`${scrollProgress}%`}}/></i><span>{progress}/5 LANDMARKS VISITED</span></div></div>
     <aside className="quest-panel" aria-label="Current quest">
