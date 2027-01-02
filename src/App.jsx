@@ -40,7 +40,7 @@ function PixelWorld({ onNavigate }) {
     ];
     const stars = Array.from({length:130},(_,i)=>({x:(i*173)%W,y:(i*83)%245,s:i%9===0?3:2,a:.35+(i%5)*.12}));
     const buildings = Array.from({length:26},(_,i)=>({x:i*42-5,w:28+(i%4)*8,h:65+(i*37)%145,shade:i%3}));
-    let raf=0, camera=0, near=-1, hovered=-1, travel=0, lastScrollFocus=-1, completed=new Set(), clickBurst=null, clickTimer=0, introTimer=0;
+    let raf=0, camera=0, near=-1, hovered=-1, travel=0, displayTravel=0, lastDisplayTravel=0, walkPhase=0, lastScrollFocus=-1, completed=new Set(), clickBurst=null, clickTimer=0, introTimer=0;
     let introStarted=0;
     const zoom=1.55;
     let verticalOffset=0;
@@ -88,10 +88,18 @@ function PixelWorld({ onNavigate }) {
       ctx.restore();
     };
     const draw=()=>{
-      player.x=112+travel*760;
+      // Ease the explorer toward the scroll position instead of snapping to it.
+      const previousDisplayTravel=displayTravel;
+      displayTravel+=(travel-displayTravel)*.045;
+      if(Math.abs(travel-displayTravel)<.00035)displayTravel=travel;
+      const travelDelta=Math.abs(displayTravel-previousDisplayTravel);
+      walkPhase+=travelDelta*1150;
+      const isMoving=travelDelta>.00008;
+      lastDisplayTravel=displayTravel;
+      player.x=112+displayTravel*760;
       camera=Math.max(0,Math.min(W-W/zoom,player.x-W/(2*zoom)));
       verticalOffset=(H-H*zoom)/2;
-      const scrollFocus=travel>0.015?objects.reduce((best,o,i)=>Math.abs(o.x-player.x)<Math.abs(objects[best].x-player.x)?i:best,0):-1;
+      const scrollFocus=objects.reduce((best,o,i)=>Math.abs(o.x-player.x)<Math.abs(objects[best].x-player.x)?i:best,0);
       near=scrollFocus;
       ctx.clearRect(0,0,W,H);
       ctx.save();
@@ -207,7 +215,9 @@ function PixelWorld({ onNavigate }) {
         rect(x,y-5,2,5,'#52634a');rect(x-3,y-3,3,2,'#3d5742');rect(x+2,y-7,3,2,'#60704d');
       }
       // Five distinct destinations, each built as a small landmark in the forge town.
+      // Reveal one destination at a time as the explorer reaches each chapter.
       objects.forEach((o,i)=>{
+        if(i!==scrollFocus)return;
         const x=o.x;
         if(x<-70||x>W+70)return;
         const active=hovered===i||scrollFocus===i;
@@ -340,7 +350,7 @@ function PixelWorld({ onNavigate }) {
         } else clickBurst=null;
       }
       // The character is a visual guide; navigation stays scroll-and-click.
-      if(arrivalElapsed>=2200||introSkipRef.current)drawHero(player.x,307,travel*18,false);
+      if(arrivalElapsed>=2200||introSkipRef.current)drawHero(player.x,307,walkPhase,!isMoving);
       ctx.restore();
       // Keep canvas art clear; the accessible DOM HUD owns title and progress.
       text('SCROLL TO TRAVEL · CLICK TO ENTER',W-76,28,9,'#f2e8e4','right');
