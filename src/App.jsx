@@ -41,7 +41,7 @@ function PixelWorld({ onNavigate }) {
     ];
     const stars = Array.from({length:130},(_,i)=>({x:(i*173)%W,y:(i*83)%245,s:i%9===0?3:2,a:.35+(i%5)*.12}));
     const buildings = Array.from({length:26},(_,i)=>({x:i*42-5,w:28+(i%4)*8,h:65+(i*37)%145,shade:i%3}));
-    let raf=0, camera=0, near=-1, hovered=-1, travel=0, displayTravel=0, walkPhase=0, lastArea=-1, lastAnnouncedArea=-1, completed=new Set(), clickBurst=null, clickTimer=0, introTimer=0, previousFrameTime=0;
+    let raf=0, camera=0, near=-1, hovered=-1, travel=0, displayTravel=0, walkPhase=0, lastArea=-1, lastAnnouncedArea=-1, completed=new Set(), clickBurst=null, clickTimer=0, introTimer=0, previousFrameTime=0, chapterTransitionStarted=0;
     let introStarted=0;
     const zoom=1.55;
     let verticalOffset=0;
@@ -108,6 +108,7 @@ function PixelWorld({ onNavigate }) {
       near=scrollFocus;
       if(scrollFocus!==lastArea){
         lastArea=scrollFocus;
+        chapterTransitionStarted=now;
         setCurrentLandmark(scrollFocus);
       }
       // Announce the chapter when the explorer actually arrives. This is checked
@@ -123,8 +124,16 @@ function PixelWorld({ onNavigate }) {
       const shake=landingElapsed>=0&&landingElapsed<420?(1-landingElapsed/420)*3:0;
       if(shake>0)ctx.translate(Math.sin(performance.now()/19)*shake,Math.cos(performance.now()/23)*shake*.55);
       // The Server Forge: a storybook RPG environment with warm industrial light.
+      // Every destination is staged as its own chapter slide, with a distinct atmosphere.
+      const chapterSkies=[
+        ['#24344a','#526276','#9a735b','#28232b'],
+        ['#182e40','#36586b','#557b80','#18262d'],
+        ['#202b42','#48516d','#7880a0','#252438'],
+        ['#382b42','#76536a','#b27b69','#2c202e'],
+        ['#18343b','#38666a','#8b8b73','#1b292d'],
+      ][scrollFocus];
       const sky=ctx.createLinearGradient(0,0,0,H);
-      sky.addColorStop(0,'#17283b');sky.addColorStop(.48,'#344454');sky.addColorStop(.76,'#7b5144');sky.addColorStop(1,'#241b22');
+      sky.addColorStop(0,chapterSkies[0]);sky.addColorStop(.48,chapterSkies[1]);sky.addColorStop(.76,chapterSkies[2]);sky.addColorStop(1,chapterSkies[3]);
       ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
       // Tiny, gently twinkling pixels add depth to the night sky.
       const skyTime=performance.now()/900;
@@ -373,6 +382,20 @@ function PixelWorld({ onNavigate }) {
       // The character is a visual guide; navigation stays scroll-and-click.
       if(arrivalElapsed>=2200||introSkipRef.current)drawHero(player.x,307,walkPhase,!isMoving);
       ctx.restore();
+      // A brief dusk-to-scene dissolve makes each temple feel like a separate slide.
+      const transitionElapsed=now-chapterTransitionStarted;
+      if(chapterTransitionStarted&&transitionElapsed<520){
+        const fade=(1-transitionElapsed/520)*.28;
+        ctx.save();
+        ctx.globalAlpha=fade;
+        ctx.fillStyle='#10131d';
+        ctx.fillRect(0,0,W,H);
+        ctx.globalAlpha=fade*.9;
+        ctx.fillStyle=objects[scrollFocus].color;
+        const sweep=Math.min(W,(transitionElapsed/520)*W*1.35);
+        ctx.fillRect(sweep-18,0,3,H);
+        ctx.restore();
+      }
       // Keep canvas art clear; the accessible DOM HUD owns title and progress.
       text('SCROLL TO TRAVEL · CLICK TO ENTER',W-76,28,9,'#f2e8e4','right');
       rect(0,0,W,3,'#241b1d');
