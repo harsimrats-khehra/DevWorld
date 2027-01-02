@@ -94,6 +94,7 @@ function PixelWorld({ onNavigate }) {
       displayTravel+=(travel-displayTravel)*.045;
       if(Math.abs(travel-displayTravel)<.00035)displayTravel=travel;
       const travelDelta=Math.abs(displayTravel-previousDisplayTravel);
+      const arrivalElapsed=introStarted?performance.now()-introStarted:-1;
       walkPhase+=travelDelta*1150;
       const isMoving=travelDelta>.00008;
       player.x=112+displayTravel*760;
@@ -111,7 +112,6 @@ function PixelWorld({ onNavigate }) {
       ctx.clearRect(0,0,W,H);
       ctx.save();
       ctx.setTransform(zoom,0,0,zoom,-camera*zoom,verticalOffset);
-      const arrivalElapsed=introStarted?performance.now()-introStarted:-1;
       const landingElapsed=arrivalElapsed-2200;
       const shake=landingElapsed>=0&&landingElapsed<420?(1-landingElapsed/420)*3:0;
       if(shake>0)ctx.translate(Math.sin(performance.now()/19)*shake,Math.cos(performance.now()/23)*shake*.55);
