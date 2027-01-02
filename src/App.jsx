@@ -101,7 +101,13 @@ function PixelWorld({ onNavigate }) {
       verticalOffset=(H-H*zoom)/2;
       const scrollFocus=objects.reduce((best,o,i)=>Math.abs(o.x-player.x)<Math.abs(objects[best].x-player.x)?i:best,0);
       near=scrollFocus;
-      if(scrollFocus!==lastArea){lastArea=scrollFocus;setCurrentLandmark(scrollFocus);}
+      if(scrollFocus!==lastArea){
+        lastArea=scrollFocus;
+        setCurrentLandmark(scrollFocus);
+        // Let the dialogue follow the eased explorer, not the raw scroll target.
+        // Keep the rocket-arrival narration intact until the intro has finished.
+        if(introSkipRef.current||arrivalElapsed>2500)setDialogue(objects[scrollFocus].message);
+      }
       ctx.clearRect(0,0,W,H);
       ctx.save();
       ctx.setTransform(zoom,0,0,zoom,-camera*zoom,verticalOffset);
@@ -382,8 +388,6 @@ function PixelWorld({ onNavigate }) {
       if(!introStarted&&bounds.top<window.innerHeight*.45){introStarted=performance.now();setDialogue('Incoming! Your rocket is approaching the Server Forge...');introTimer=window.setTimeout(()=>setDialogue('Welcome to DevWorld. Scroll to explore the portfolio or click a landmark.'),2500);}
       const range=Math.max(1,bounds.height-window.innerHeight);
       travel=Math.min(1,Math.max(0,-bounds.top/range));
-      const focus=travel>0.015?objects.reduce((best,o,i)=>Math.abs(o.x-(112+travel*760))<Math.abs(objects[best].x-(112+travel*760))?i:best,0):-1;
-      if(focus!==lastScrollFocus&&focus>=0){setDialogue(objects[focus].message);lastScrollFocus=focus;}
       setScrollProgress(Math.round(travel*100));
     };
     window.addEventListener('scroll',updateTravel,{passive:true});
