@@ -148,3 +148,14 @@
   .scroll-launch-cue{margin-top:22px;font-size:7px}
 }
 @media(prefers-reduced-motion:reduce){.scroll-launch-cue{animation:none}}
+
+/* The current destination is framed as its own chapter, not a crowded map. */
+.area-indicator{position:absolute;z-index:3;top:24px;left:50%;transform:translateX(-50%);display:grid;gap:6px;min-width:190px;padding:9px 14px;text-align:center;background:rgba(12,10,13,.92);border:1px solid #9a785d;box-shadow:3px 3px #080708;pointer-events:none}
+.area-indicator:before,.area-indicator:after{content:"";position:absolute;width:9px;height:9px;border-color:#e5b76e}
+.area-indicator:before{top:3px;left:3px;border-top:1px solid;border-left:1px solid}
+.area-indicator:after{right:3px;bottom:3px;border-right:1px solid;border-bottom:1px solid}
+.area-indicator span{font:7px 'Press Start 2P';color:#d6a15d;letter-spacing:.6px}
+.area-indicator b{font:9px 'Press Start 2P';color:#f5e8d9;font-weight:400;white-space:nowrap}
+.hud-progress b{transition:width .2s ease-out}
+@media(max-width:850px){.area-indicator{top:135px;min-width:170px;padding:7px 10px}.area-indicator b{font-size:8px}}
+@media(max-width:600px){.area-indicator{top:136px;min-width:150px;padding:6px 8px}.area-indicator span{font-size:6px}.area-indicator b{font-size:7px}}
