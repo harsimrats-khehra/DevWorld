@@ -41,7 +41,7 @@ function PixelWorld({ onNavigate }) {
     ];
     const stars = Array.from({length:130},(_,i)=>({x:(i*173)%W,y:(i*83)%245,s:i%9===0?3:2,a:.35+(i%5)*.12}));
     const buildings = Array.from({length:26},(_,i)=>({x:i*42-5,w:28+(i%4)*8,h:65+(i*37)%145,shade:i%3}));
-    let raf=0, camera=0, near=-1, hovered=-1, travel=0, displayTravel=0, walkPhase=0, lastArea=-1, lastScrollFocus=-1, completed=new Set(), clickBurst=null, clickTimer=0, introTimer=0;
+    let raf=0, camera=0, near=-1, hovered=-1, travel=0, displayTravel=0, walkPhase=0, lastArea=-1, lastAnnouncedArea=-1, completed=new Set(), clickBurst=null, clickTimer=0, introTimer=0, previousFrameTime=0;
     let introStarted=0;
     const zoom=1.55;
     let verticalOffset=0;
@@ -89,12 +89,16 @@ function PixelWorld({ onNavigate }) {
       ctx.restore();
     };
     const draw=()=>{
-      // Ease the explorer toward the scroll position instead of snapping to it.
+      // Frame-rate independent easing keeps movement fluid across 60Hz and mobile displays.
+      const now=performance.now();
+      const frameDelta=previousFrameTime?Math.min(50,now-previousFrameTime):16.67;
+      previousFrameTime=now;
       const previousDisplayTravel=displayTravel;
-      displayTravel+=(travel-displayTravel)*.045;
-      if(Math.abs(travel-displayTravel)<.00035)displayTravel=travel;
+      const easing=1-Math.exp(-frameDelta/185);
+      displayTravel+=(travel-displayTravel)*easing;
+      if(Math.abs(travel-displayTravel)<.00012)displayTravel=travel;
       const travelDelta=Math.abs(displayTravel-previousDisplayTravel);
-      const arrivalElapsed=introStarted?performance.now()-introStarted:-1;
+      const arrivalElapsed=introStarted?now-introStarted:-1;
       walkPhase+=travelDelta*1150;
       const isMoving=travelDelta>.00008;
       player.x=112+displayTravel*760;
@@ -105,9 +109,12 @@ function PixelWorld({ onNavigate }) {
       if(scrollFocus!==lastArea){
         lastArea=scrollFocus;
         setCurrentLandmark(scrollFocus);
-        // Let the dialogue follow the eased explorer, not the raw scroll target.
-        // Keep the rocket-arrival narration intact until the intro has finished.
-        if(introSkipRef.current||arrivalElapsed>2500)setDialogue(objects[scrollFocus].message);
+      }
+      // Announce the chapter when the explorer actually arrives. This is checked
+      // every frame so the intro timer cannot leave the dialogue stuck behind.
+      if((introSkipRef.current||arrivalElapsed>2500)&&scrollFocus!==lastAnnouncedArea){
+        lastAnnouncedArea=scrollFocus;
+        setDialogue(objects[scrollFocus].message);
       }
       ctx.clearRect(0,0,W,H);
       ctx.save();
