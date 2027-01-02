@@ -136,4 +136,5 @@ test('scrolling travels through the Server Forge world',async({page})=>{
   await expect(track).toBeVisible();
   await track.evaluate(el=>window.scrollTo(0,el.offsetTop+(el.offsetHeight-window.innerHeight)*0.55));
   await expect(page.locator('.hud-progress')).toContainText(/JOURNEY (5[0-9]|[6-9][0-9])%/);
+  await expect(page.locator('.area-indicator')).toContainText('03 / 05 · OPEN SOURCE');
 });
